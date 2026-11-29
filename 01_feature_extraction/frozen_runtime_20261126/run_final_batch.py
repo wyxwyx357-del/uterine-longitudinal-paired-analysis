@@ -41,6 +41,19 @@ MANIFEST_PATH_FIELDS = (
     "r2_nodes",
 )
 
+A0_FAILURE_NULL_FIELDS = (
+    "anterior_common_region_duration_s",
+    "posterior_common_region_duration_s",
+    "anterior_directional_rms_mean",
+    "posterior_directional_rms_mean",
+    "unique_window_count",
+    "paired_window_count",
+    "mean_spatial_columns",
+    "m1_other_significant_activity_count",
+    "ambiguous_cross_wall_prop_pairs",
+    "m1_minmax_physical_cutoff",
+)
+
 
 def sha256(path: Path) -> str:
     h = hashlib.sha256()
@@ -64,6 +77,55 @@ def save_json(path: Path, obj):
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(jsonable(obj), ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
     os.replace(tmp, path)
+
+
+def build_input_snapshot(rows: list[dict]) -> dict:
+    """Record exact formal-run inputs so --resume cannot silently reuse stale outputs."""
+    snapshot_rows = []
+    for row in rows:
+        item = {}
+        for key in sorted(row):
+            if key in MANIFEST_PATH_FIELDS:
+                raw = text(row.get(key))
+                if not raw:
+                    item[key] = {"path": "", "exists": False}
+                    continue
+                p = Path(raw)
+                info = {"path": str(p), "exists": p.is_file()}
+                if p.is_file():
+                    st = p.stat()
+                    info.update(
+                        size=int(st.st_size),
+                        mtime_ns=int(st.st_mtime_ns),
+                        sha256=sha256(p),
+                    )
+                item[key] = info
+            else:
+                item[key] = text(row.get(key))
+        snapshot_rows.append(item)
+    return {
+        "pipeline_version": PIPELINE_VERSION,
+        "rows": snapshot_rows,
+    }
+
+
+def enforce_input_snapshot(rows: list[dict], output: Path, resume: bool) -> None:
+    snapshot_path = output / "RUN_INPUT_SNAPSHOT.json"
+    current = build_input_snapshot(rows)
+    if resume:
+        if not snapshot_path.is_file():
+            raise RuntimeError(
+                "--resume requires RUN_INPUT_SNAPSHOT.json from the original run; "
+                "use a fresh --output directory for legacy runs without a snapshot"
+            )
+        previous = json.loads(snapshot_path.read_text(encoding="utf-8"))
+        if previous != current:
+            raise RuntimeError(
+                "Resume input mismatch: manifest values or referenced input files "
+                "changed since the original run; use a fresh --output directory"
+            )
+        return
+    save_json(snapshot_path, current)
 
 
 def load_npz(path: Path) -> dict:
@@ -260,6 +322,8 @@ def run_a0_m1_mse(rows: list[dict], output: Path, resume: bool):
                 m1_prop_rate_min_per_min=None,
                 m1_prop_rate_max_per_min=None,
             )
+            for field in A0_FAILURE_NULL_FIELDS:
+                base[field] = None
             (folder / "ERROR.txt").write_text(traceback.format_exc(), encoding="utf-8")
         save_json(saved, base)
         results.append(base)
@@ -602,8 +666,14 @@ def main():
     args = p.parse_args()
     if args.r2_workers < 1:
         p.error("--r2-workers must be >=1")
+    if args.output.exists() and any(args.output.iterdir()) and not args.resume:
+        raise FileExistsError(
+            f"Output directory is not empty: {args.output}. "
+            "Use a fresh --output directory, or --resume only for the exact same inputs."
+        )
     args.output.mkdir(parents=True, exist_ok=True)
     rows = load_manifest(args.manifest)
+    enforce_input_snapshot(rows, args.output, args.resume)
     if args.skip_a0:
         a0_rows = []
         for row in rows:
