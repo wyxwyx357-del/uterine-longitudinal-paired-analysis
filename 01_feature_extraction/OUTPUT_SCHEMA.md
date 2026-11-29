@@ -57,6 +57,12 @@ The master table also retains current-workflow status fields such as:
 - m1_prop_rate_max_per_min / count range / effective observation time
 - R2_status / R2_failure_reason / R2_version
 - R2_retained_posterior_region_count
+- a0_failure_reason / a0_source
+- anterior_common_region_duration_s / posterior_common_region_duration_s
+- anterior_directional_rms_mean / posterior_directional_rms_mean
+- unique_window_count / paired_window_count / mean_spatial_columns
+- m1_other_significant_activity_count
+- ambiguous_cross_wall_prop_pairs / m1_minmax_physical_cutoff
 
 ## Missing-data rule
 
