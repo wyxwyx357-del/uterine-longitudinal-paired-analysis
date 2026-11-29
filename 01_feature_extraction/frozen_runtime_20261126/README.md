@@ -31,7 +31,7 @@ m1-global-pairing-unseen-v1
 Engineering revision:
 
 ```text
-20261126_gemini_audit_fix3
+20261129_complete_audit_fix4
 ```
 
 This revision changes orchestration safeguards only; the locked measurement
@@ -104,4 +104,7 @@ Measurement failure remains missing. Zero is not used as a generic failure value
 - successful R2 cases continue and still produce FINAL_DYNAMIC_FEATURES.csv;
 - temporary R2 cache files use a non-.npz suffix and cannot be discovered as completed caches;
 - downstream longitudinal scripts preserve exam_id/patient_id as strings when re-reading master_long.csv;
-- source hashes use canonical LF text hashing; .gitattributes also enforces LF.
+- source hashes use canonical LF text hashing; .gitattributes also enforces LF;
+- a new formal run requires an empty/new output directory;
+- `--resume` requires an exact RUN_INPUT_SNAPSHOT match for manifest values and referenced input path/size/SHA256;
+- all-A0-failure batches retain the complete output schema with unavailable fields left NaN.
