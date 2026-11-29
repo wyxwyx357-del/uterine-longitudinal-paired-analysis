@@ -41,6 +41,12 @@ MANIFEST_PATH_FIELDS = (
     "r2_nodes",
 )
 
+SNAPSHOT_SCALAR_FIELDS = (
+    "case_id",
+    "time_factor",
+    "mm_per_processed_pixel",
+)
+
 A0_FAILURE_NULL_FIELDS = (
     "anterior_common_region_duration_s",
     "posterior_common_region_duration_s",
@@ -83,24 +89,24 @@ def build_input_snapshot(rows: list[dict]) -> dict:
     """Record exact formal-run inputs so --resume cannot silently reuse stale outputs."""
     snapshot_rows = []
     for row in rows:
-        item = {}
-        for key in sorted(row):
-            if key in MANIFEST_PATH_FIELDS:
-                raw = text(row.get(key))
-                if not raw:
-                    item[key] = {"path": "", "exists": False}
-                    continue
-                p = Path(raw)
-                info = {"path": str(p), "exists": p.is_file()}
-                if p.is_file():
-                    st = p.stat()
-                    info.update(
-                        size=int(st.st_size),
-                        sha256=sha256(p),
-                    )
-                item[key] = info
-            else:
-                item[key] = text(row.get(key))
+        item = {
+            key: text(row.get(key))
+            for key in SNAPSHOT_SCALAR_FIELDS
+        }
+        for key in MANIFEST_PATH_FIELDS:
+            raw = text(row.get(key))
+            if not raw:
+                item[key] = {"path": "", "exists": False}
+                continue
+            p = Path(raw)
+            info = {"path": str(p), "exists": p.is_file()}
+            if p.is_file():
+                st = p.stat()
+                info.update(
+                    size=int(st.st_size),
+                    sha256=sha256(p),
+                )
+            item[key] = info
         snapshot_rows.append(item)
     return {
         "pipeline_version": PIPELINE_VERSION,
