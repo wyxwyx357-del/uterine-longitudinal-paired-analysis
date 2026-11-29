@@ -3,8 +3,17 @@
 Revision:
 
 ```text
-20261126_gemini_audit_fix3
+20261129_complete_audit_fix4
 ```
+
+Fix4 incorporates the items that were only visible in the complete original repository audit:
+- formal runs refuse a non-empty work directory unless `--resume` is explicitly requested;
+- `--resume` now requires an exact input snapshot match using manifest values plus referenced input path/size/SHA256, preventing stale result reuse after input changes;
+- replacing an existing stable `FINAL_DYNAMIC_FEATURES.csv` requires explicit `--replace-published-output`;
+- all-A0-failure batches retain the full dynamic/QC output schema with unavailable fields left NaN;
+- existing dynamic QC/provenance columns are carried into `master_long.csv`;
+- endometrium type labels are stripped before categorical transition comparison;
+- the longitudinal data dictionary and R2 pixel-scale documentation are aligned with the implementation.
 
 Fix3 closes the final completion-audit BLOCKER and the two remaining MINOR findings:
 - `run_tracking_batch.py` skips failed case IDs during merged-table assembly, so a single tracking failure cannot raise `KeyError` and collapse R2 for successful cases;
