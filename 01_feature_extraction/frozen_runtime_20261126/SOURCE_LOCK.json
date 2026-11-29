@@ -68,6 +68,6 @@
   "clinical_outcome_code_included": false,
   "experimental_pose_reset_included": false,
   "nnunet_recovery_included": false,
-  "engineering_revision": "20261126_gemini_audit_fix3",
+  "engineering_revision": "20261129_complete_audit_fix4",
   "algorithm_definition_unchanged": true
 }
