@@ -168,3 +168,45 @@ R2/M1/MSE/amplitude/tracking 失败保持 blank / NaN，并尽可能保留 statu
 - 本地 analysis outputs。
 
 真实数据和本地输出由 `.gitignore` 屏蔽。
+
+
+## Unified V1 entry point
+
+Users prepare one manifest and, when longitudinal analysis is needed, one
+clinical workbook. The two internal chains remain separate:
+
+```text
+manifest.csv + optional clinical.xlsx
+                |
+                v
+          run_pipeline.py
+                |
+       +--------+---------+
+       |                  |
+       v                  v
+01_feature_extraction   02_longitudinal_analysis
+tracking + features     same-patient longitudinal analysis
+       |
+       v
+FINAL_DYNAMIC_FEATURES.csv
+       |
+       +----> longitudinal stages 01 -> 02 -> 03
+              stage 04 only with --run-outcome-self-control
+```
+
+Feature extraction receives only `manifest.csv`; the orchestrator removes
+all longitudinal/clinical environment variables before invoking chain 1.
+`clinical.xlsx` is passed only to chain 2. A patient with one examination
+still receives feature extraction but does not enter paired longitudinal
+comparisons.
+
+Examples:
+
+```bash
+python run_pipeline.py --manifest manifest.csv --work-dir outputs/run1
+python run_pipeline.py --manifest manifest.csv --clinical clinical.xlsx --work-dir outputs/run2
+python run_pipeline.py --manifest manifest.csv --clinical clinical.xlsx --work-dir outputs/run3 --run-outcome-self-control
+```
+
+Both `01_feature_extraction/` and `02_longitudinal_analysis/` remain
+independently callable.

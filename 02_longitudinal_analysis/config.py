@@ -1,20 +1,30 @@
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 REPO_ROOT = ROOT.parent
 DATA_RAW = ROOT / "data_raw"
-OUTPUTS = ROOT / "outputs"
+_DEFAULT_OUTPUTS = ROOT / "outputs"
+OUTPUTS = Path(os.environ.get("UTERINE_LONGITUDINAL_OUTPUTS_DIR", str(_DEFAULT_OUTPUTS)))
 TABLES = OUTPUTS / "tables"
 FIGURES = OUTPUTS / "figures"
 
-# Current clinical workbook structure.
-CLINICAL_EXCEL = DATA_RAW / "同一患者至少两次检查有视频_含时长.xlsx"
+# Current clinical workbook structure. Environment overrides are used only by
+# the thin top-level orchestrator; unset behavior remains identical.
+_DEFAULT_CLINICAL_EXCEL = DATA_RAW / "同一患者至少两次检查有视频_含时长.xlsx"
+CLINICAL_EXCEL = Path(os.environ.get("UTERINE_CLINICAL_EXCEL", str(_DEFAULT_CLINICAL_EXCEL)))
 CLINICAL_SHEET = "临床数据"
 
 # Formal feature-extraction output. auto_features.csv is retained only as a
 # backward-compatible projected alias.
-FINAL_DYNAMIC_FEATURES_CSV = (
+_DEFAULT_FINAL_DYNAMIC_FEATURES_CSV = (
     REPO_ROOT / "01_feature_extraction" / "outputs" / "FINAL_DYNAMIC_FEATURES.csv"
+)
+FINAL_DYNAMIC_FEATURES_CSV = Path(
+    os.environ.get(
+        "UTERINE_FINAL_DYNAMIC_FEATURES_CSV",
+        str(_DEFAULT_FINAL_DYNAMIC_FEATURES_CSV),
+    )
 )
 LEGACY_AUTO_FEATURES_CSV = (
     REPO_ROOT / "01_feature_extraction" / "outputs" / "auto_features.csv"
