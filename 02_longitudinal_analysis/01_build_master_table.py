@@ -218,7 +218,7 @@ def _load_auto_features(path: Path) -> pd.DataFrame | None:
 
     if auto["exam_id"].isna().any():
         raise ValueError("Dynamic feature table contains missing exam_id values.")
-    auto["exam_id"] = auto["exam_id"].astype(str).str.strip()
+    auto["exam_id"] = auto["exam_id"].astype("string").str.strip()
     if auto["exam_id"].eq("").any():
         raise ValueError("Dynamic feature table contains blank exam_id values.")
 
@@ -271,15 +271,18 @@ def main() -> None:
             "in config.py."
         )
 
-    clinical = pd.read_excel(
-        cfg.CLINICAL_EXCEL,
-        sheet_name=cfg.CLINICAL_SHEET,
-        engine="openpyxl",
-        dtype={
-            "检查ID": str,
-            "患者分组": str,
-        },
-    )
+    header = pd.read_excel(cfg.CLINICAL_EXCEL, sheet_name=cfg.CLINICAL_SHEET,
+                           engine="openpyxl", nrows=0)
+    actual_id_col = next((name for name in cfg.CLINICAL_COLUMN_ALIASES["exam_id"]
+                          if name in header.columns), None)
+    if actual_id_col is None:
+        raise ValueError("Clinical sheet has no examination ID column")
+    id_dtypes = {actual_id_col: str}
+    actual_patient_col = _find_column(header, cfg.CLINICAL_COLUMN_ALIASES["patient_group_source"])
+    if actual_patient_col is not None:
+        id_dtypes[actual_patient_col] = str
+    clinical = pd.read_excel(cfg.CLINICAL_EXCEL, sheet_name=cfg.CLINICAL_SHEET,
+                             engine="openpyxl", dtype=id_dtypes)
     clinical = _rename_known_columns(
         clinical,
         cfg.CLINICAL_COLUMN_ALIASES,
@@ -293,7 +296,7 @@ def main() -> None:
 
     if clinical["exam_id"].isna().any():
         raise ValueError("Clinical sheet contains missing exam_id values.")
-    clinical["exam_id"] = clinical["exam_id"].astype(str).str.strip()
+    clinical["exam_id"] = clinical["exam_id"].astype("string").str.strip()
     if clinical["exam_id"].eq("").any():
         raise ValueError("Clinical sheet contains blank exam_id values.")
 
@@ -342,14 +345,17 @@ def main() -> None:
     else:
         print(f"[INFO] Dynamic feature table: {feature_path}")
     if auto is not None:
-        feature_only = sorted(
-            set(auto["exam_id"]) - set(clinical["exam_id"])
-        )
-        if feature_only:
-            raise ValueError(
-                "Dynamic feature table contains exam_id values absent from "
-                f"the clinical table: {feature_only[:20]}"
-            )
+        audit = clinical[["exam_id"]].merge(auto[["exam_id"]], on="exam_id",
+                                                   how="outer", indicator=True,
+                                                   validate="one_to_one")
+        audit["merge_status"] = audit.pop("_merge").astype("string").map(
+            {"both": "matched", "left_only": "clinical_only", "right_only": "feature_only"})
+        audit = audit.sort_values(["merge_status", "exam_id"])
+        audit.to_csv(cfg.TABLES / "merge_id_audit.csv", index=False)
+        for status in ("matched", "clinical_only", "feature_only"):
+            print(f"{status}_exam_n={int(audit.merge_status.eq(status).sum())}")
+        if audit.merge_status.eq("feature_only").any():
+            print("[WARNING] feature_only examinations are absent from the clinical table; see merge_id_audit.csv")
 
         overlap = [
             c
@@ -366,6 +372,7 @@ def main() -> None:
         )
 
     preferred_cols = [
+
         "patient_id",
         "exam_id",
         "exam_order",
@@ -421,6 +428,15 @@ def main() -> None:
         "r2_failure_reason",
         "r2_version",
         "r2_retained_posterior_region_count",
+        "a0_failure_reason",
+        "a0_source",
+        "anterior_common_region_duration_s",
+        "posterior_common_region_duration_s",
+        "unique_window_count",
+        "paired_window_count",
+        "mean_spatial_columns",
+        "ambiguous_cross_wall_prop_pairs",
+        "m1_minmax_physical_cutoff",
         "video_qc",
         "pose_source",
         "video_duration_s",

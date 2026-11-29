@@ -96,7 +96,7 @@ def main() -> int:
     source = pd.read_csv(args.input, dtype={"case_id": str})
     if source["case_id"].isna().any():
         raise ValueError("case_id contains missing values")
-    source["case_id"] = source["case_id"].astype(str).str.strip()
+    source["case_id"] = source["case_id"].astype("string").str.strip()
     if source["case_id"].eq("").any():
         raise ValueError("case_id contains blank values")
     if source["case_id"].duplicated().any():

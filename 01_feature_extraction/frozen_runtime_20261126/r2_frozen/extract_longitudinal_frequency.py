@@ -707,7 +707,8 @@ def main() -> None:
     )
     region_file = source_run / "merged_results" / "optimized_region_frequency.csv"
     source_regions = pd.read_csv(region_file, dtype={"case_id": str})
-    source_regions["case_id"] = source_regions["case_id"].astype(str).str.strip()
+    if "case_id" in source_regions.columns:
+        source_regions["case_id"] = source_regions["case_id"].astype("string").str.strip()
     caches = cache_map(source_run)
     expected_cases = sorted(source_regions["case_id"].astype(str).unique())
     if not expected_cases:

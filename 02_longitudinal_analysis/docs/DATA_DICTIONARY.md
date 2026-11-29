@@ -15,7 +15,7 @@
 
 | column | meaning |
 |---|---|
-| exam_date | 检查日期；如存在重识别风险，不进入公开数据 |
+| exam_datetime | 检查日期；如存在重识别风险，不进入公开数据 |
 | days_from_first_exam | 相对第一次检查的天数，可用于替代真实日期 |
 | days_to_transfer | 检查距移植的相对天数 |
 
@@ -50,8 +50,8 @@
 
 | column | meaning |
 |---|---|
-| clinical_c2f_rate_min | 临床记录的一种方向蠕动频率，单位 次/分 |
-| clinical_f2c_rate_min | 临床记录的另一方向蠕动频率，单位 次/分 |
+| clinical_forward_rate_min | 临床记录的一种方向蠕动频率，单位 次/分 |
+| clinical_backward_rate_min | 临床记录的另一方向蠕动频率，单位 次/分 |
 | clinical_total_peristalsis_rate_min | 两方向频率之和；仅当两项均有定义时计算 |
 
 临床方向标签与自动算法 C2F/F2C 的解剖对应关系未确认时，不应强制映射。
@@ -71,10 +71,9 @@
 ## 可选混杂/质量字段
 
 建议本地保留：
-- treatment_protocol
-- embryo_stage
-- embryo_quality
-- embryo_count
+- protocol
+- embryo_info
+- embryo_num
 - tracking_valid_fraction
 - video_qc
 - pose_source

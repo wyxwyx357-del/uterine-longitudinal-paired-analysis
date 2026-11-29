@@ -46,8 +46,8 @@ R2自己执行CUDA稀疏LK、背景刚体估计与扣除、纵向投影、可信
 
 ```powershell
 conda activate frequency_calculation
-pip install -r final_pipeline_20261126/requirements.txt
-python final_pipeline_20261126/verify_environment.py
+pip install -r frozen_runtime_20261126/requirements.txt
+python frozen_runtime_20261126/verify_environment.py
 ```
 
 **不要执行 `pip install opencv-python`**，避免覆盖已经配置好的 CUDA OpenCV。
@@ -56,7 +56,7 @@ python final_pipeline_20261126/verify_environment.py
 
 复制：
 
-`final_pipeline_20261126/manifest_template.csv`
+`frozen_runtime_20261126/manifest_template.csv`
 
 字段：
 
@@ -77,7 +77,7 @@ python final_pipeline_20261126/verify_environment.py
 在仓库根目录执行：
 
 ```powershell
-python final_pipeline_20261126/run_final_batch.py `
+python frozen_runtime_20261126/run_final_batch.py `
   --manifest D:/study/final_manifest.csv `
   --output D:/study/final_dynamic_20261126 `
   --resume `
@@ -87,7 +87,6 @@ python final_pipeline_20261126/run_final_batch.py `
 也可以：
 
 ```powershell
-final_pipeline_20261126\run_windows.bat D:\study\final_manifest.csv D:\study\final_dynamic_20261126
 ```
 
 GTX1080 8GB环境默认建议 `--r2-workers 1`。确认GPU显存和稳定性后再自行增加；不要为提速修改算法参数。
@@ -141,3 +140,5 @@ GTX1080 8GB环境默认建议 `--r2-workers 1`。确认GPU显存和稳定性后�
 - MSE叫“双壁ER差异”，不直接叫协调性。
 - R2叫“局部组织主导频率”，不叫蠕动波次数。
 - 本轮只完成测量与质控，不看妊娠结局。
+
+`mm_per_processed_pixel` 可空；缺失值不填补。

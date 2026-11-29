@@ -6,14 +6,14 @@ import sys
 from pathlib import Path
 
 
-TEXT_SUFFIXES = {".py", ".json", ".csv", ".md", ".txt", ".yml", ".yaml"}
+TEXT_SUFFIXES = {".py", ".json", ".csv", ".md", ".txt"}
 
 
 def canonical_bytes(path: Path) -> bytes:
     """Hash repository text canonically as LF, independent of Windows CRLF checkout."""
     data = path.read_bytes()
     if path.suffix.lower() in TEXT_SUFFIXES:
-        data = data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+        data = data.replace(b"\r\n", b"\n")
     return data
 
 
@@ -28,8 +28,13 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(canonical_bytes(path)).hexdigest()
 
 
+root = Path(__file__).resolve().parent
+if str(root) not in sys.path:
+    sys.path.insert(0, str(root))
+
+
 def main() -> None:
-    result = {"python": sys.version.split()[0]}
+    result = {"python": sys.version.split()[0], "text_line_ending_normalized_lf": True}
 
     import numpy
     import pandas
@@ -94,10 +99,19 @@ def main() -> None:
 
     result["source_lock_git_mismatch"] = bad_git
     result["source_lock_r2_mismatch"] = bad_r2
+    bad_source_orchestration = [
+        rel for rel, expected in lock.get("orchestration_sha256", {}).items()
+        if not (runtime_root / rel).is_file() or sha256(runtime_root / rel) != expected
+    ]
+    result["source_lock_orchestration_mismatch"] = bad_source_orchestration
 
     orchestration_lock_path = feature_root / "PIPELINE_ORCHESTRATION_LOCK.json"
     bad_orchestration = []
-    if orchestration_lock_path.is_file():
+    if lock.get("orchestration_sha256"):
+        result["orchestration_lock_present"] = True
+        result["legacy_orchestration_lock_superseded"] = True
+        bad_orchestration = bad_source_orchestration.copy()
+    elif orchestration_lock_path.is_file():
         orchestration = json.loads(
             orchestration_lock_path.read_text(encoding="utf-8")
         )
@@ -125,6 +139,7 @@ def main() -> None:
         or not r2.is_file()
         or bool(bad_git)
         or bool(bad_r2)
+        or bool(bad_source_orchestration)
         or bool(bad_orchestration)
     )
     raise SystemExit(2 if bad else 0)

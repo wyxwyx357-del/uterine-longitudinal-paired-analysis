@@ -37,6 +37,8 @@ MANIFEST_PATH_FIELDS = (
     "annotation",
     "pose",
     "a0_spacetime_cache",
+    "a0_tracks_cache",
+    "a0_layout_cache",
     "r2_tracking",
     "r2_nodes",
 )
@@ -89,6 +91,34 @@ def validate_spacetime(maps: dict):
         raise ValueError(f"Expected frozen nominal_interval_s=2.0, got {nominal}")
 
 
+class ResumeMismatchError(ValueError):
+    """Existing outputs cannot safely be reused with the current inputs."""
+
+
+def a0_input_fingerprint(row):
+    if text(row.get("a0_spacetime_cache")):
+        branch, keys = "spacetime", ["a0_spacetime_cache"]
+    elif text(row.get("a0_tracks_cache")) or text(row.get("a0_layout_cache")):
+        branch, keys = "tracks_layout", ["a0_tracks_cache", "a0_layout_cache"]
+    else:
+        branch, keys = "fresh", ["video", "annotation", "pose"]
+    inputs = {}
+    for key in keys:
+        path = optional_path(row.get(key))
+        inputs[key] = None if path is None else {
+            "path": str(path.resolve()),
+            "sha256": sha256(path) if path.is_file() else None,
+        }
+    return {"branch": branch, "inputs": inputs, "time_factor": text(row.get("time_factor")) or "1.0"}
+
+
+def checked_saved_row(saved, row):
+    previous = json.loads(saved.read_text(encoding="utf-8"))
+    if previous.get("a0_input_fingerprint") != a0_input_fingerprint(row):
+        raise ResumeMismatchError("A0 input fingerprint missing or changed; use a new --output / --work-dir")
+    return previous
+
+
 def run_or_load_a0(row: dict, case_dir: Path):
     cache = optional_path(row.get("a0_spacetime_cache"))
     if cache is not None:
@@ -97,6 +127,25 @@ def run_or_load_a0(row: dict, case_dir: Path):
         maps = load_npz(cache)
         validate_spacetime(maps)
         return maps, {"a0_source": "external_spacetime_cache", "a0_cache_path": str(cache), "a0_cache_sha256": sha256(cache)}
+
+    tracks_path = optional_path(row.get("a0_tracks_cache"))
+    layout_path = optional_path(row.get("a0_layout_cache"))
+    if tracks_path is not None or layout_path is not None:
+        if tracks_path is None or layout_path is None:
+            raise ValueError("a0_tracks_cache and a0_layout_cache must be supplied together")
+        for path in (tracks_path, layout_path):
+            if not path.is_file():
+                raise FileNotFoundError(path)
+        maps = compute_spacetime(load_npz(tracks_path), load_npz(layout_path), interval_s=2.0)
+        validate_spacetime(maps)
+        folder = case_dir / "a0"
+        folder.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(folder / "spacetime_2s.npz", **maps)
+        meta = {"a0_source": "external_tracks_layout_cache",
+                "a0_tracks_cache_sha256": sha256(tracks_path),
+                "a0_layout_cache_sha256": sha256(layout_path)}
+        save_json(folder / "input_provenance.json", meta)
+        return maps, meta
 
     video = optional_path(row.get("video")); annotation = optional_path(row.get("annotation")); pose_path = optional_path(row.get("pose"))
     for name, p in (("video", video), ("annotation", annotation), ("pose", pose_path)):
@@ -222,11 +271,12 @@ def run_a0_m1_mse(rows: list[dict], output: Path, resume: bool):
         folder.mkdir(parents=True, exist_ok=True)
         saved = folder / "final_dynamic_row.json"
         if resume and saved.is_file():
-            results.append(json.loads(saved.read_text(encoding="utf-8")))
+            results.append(checked_saved_row(saved, row))
             print(f"[{index}/{len(rows)}] {case_id}: reuse completed row", flush=True)
             continue
         print(f"[{index}/{len(rows)}] {case_id}: A0/M1/MSE", flush=True)
-        base = {"case_id": case_id, "pipeline_version": PIPELINE_VERSION}
+        base = {"case_id": case_id, "pipeline_version": PIPELINE_VERSION,
+                "a0_input_fingerprint": a0_input_fingerprint(row)}
         try:
             maps, meta = run_or_load_a0(row, folder)
             base.update(meta)
@@ -298,6 +348,55 @@ def run_command(
     return int(p.returncode)
 
 
+def completed_tracking_source(work, case_status, successful_ids):
+    """Copy successful attempt outputs and merge the runner's native tables.
+
+    Downstream steps read optimized_region_frequency.csv in merged_results,
+    resumable_status.json, and cases/case_*/trajectory_cache/*.npz. Each case
+    directory preserves its entire successful attempt, including all cache data.
+    Failed attempts are never copied. Immutable snapshots prevent stale resume.
+    """
+    from importlib.util import spec_from_file_location, module_from_spec
+    spec = spec_from_file_location("frozen_runner_io", RUNTIME_ROOT / "r2_frozen/run_tracking_batch.py")
+    runner = module_from_spec(spec)
+    spec.loader.exec_module(runner)
+    sources = []
+    fingerprint = []
+    for case_id in sorted(successful_ids):
+        folder = Path(case_status[case_id]["output"]).resolve()
+        if not folder.is_dir():
+            raise RuntimeError("Completed R2 attempt directory missing")
+        case_root = folder.parent if folder.name.startswith("attempt_") else folder
+        files = sorted(path for path in case_root.rglob("*") if path.is_file())
+        fingerprint.append((case_id, str(folder), [(path.relative_to(case_root).as_posix(), sha256(path)) for path in files]))
+        sources.append((case_id, folder, case_root))
+    digest = hashlib.sha256(json.dumps(fingerprint, sort_keys=True).encode()).hexdigest()
+    snapshot = work / "tracking_run_completed" / digest
+    if not snapshot.is_dir():
+        snapshot.mkdir(parents=True)
+        records = {}
+        tables = {name: ([], []) for name in runner.NATIVE_TABLES}
+        for index, (case_id, folder, case_root) in enumerate(sources, 1):
+            destination = snapshot / "cases" / f"case_{index:03d}"
+            destination.parent.mkdir(exist_ok=True)
+            shutil.copytree(case_root, destination)
+            records[case_id] = {"state": "complete", "output": str(destination / folder.relative_to(case_root))}
+            for name in runner.NATIVE_TABLES:
+                fields, rows = runner.read_csv(folder / name)
+                columns, combined = tables[name]
+                columns.extend(field for field in fields if field not in columns)
+                combined.extend(row for row in rows if row.get("case_id", "").strip() == case_id)
+        merged = snapshot / "merged_results"
+        merged.mkdir()
+        for name, (fields, rows) in tables.items():
+            runner.write_csv(merged / name, fields, rows)
+        save_json(snapshot / "resumable_status.json", {"state": "complete", "cases": records})
+        (snapshot / "snapshot_complete").write_text(digest, encoding="ascii")
+    if not (snapshot / "snapshot_complete").is_file():
+        raise RuntimeError("Incomplete R2 snapshot; use a new output directory")
+    return snapshot, digest
+
+
 def run_r2(rows: list[dict], output: Path, workers: int, resume: bool):
     r2_root = Path(__file__).resolve().parent / "r2_frozen"
     work = output / "r2"
@@ -322,9 +421,9 @@ def run_r2(rows: list[dict], output: Path, workers: int, resume: bool):
             eligible.append(
                 {
                     "case_id": case,
-                    "video": str(video),
-                    "tracking": str(tr),
-                    "nodes": str(nodes),
+                    "video": str(video.resolve()),
+                    "tracking": str(tr.resolve()),
+                    "nodes": str(nodes.resolve()),
                     "mm_per_processed_pixel": text(
                         row.get("mm_per_processed_pixel")
                     ),
@@ -336,6 +435,11 @@ def run_r2(rows: list[dict], output: Path, workers: int, resume: bool):
                 "reason": "missing_r2_video_tracking_or_nodes",
             }
 
+    input_fingerprint = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+    input_lock = work / "r2_input_manifest.sha256"
+    if resume and (not input_lock.is_file() or input_lock.read_text().strip() != input_fingerprint):
+        raise ResumeMismatchError("R2 input manifest changed or fingerprint missing; use a new --output / --work-dir")
+    input_lock.write_text(input_fingerprint + "\n", encoding="ascii")
     if not eligible:
         return {}, unavailable
 
@@ -352,7 +456,7 @@ def run_r2(rows: list[dict], output: Path, workers: int, resume: bool):
     frozen_inputs = work / "frozen_model_inputs"
 
     if not (resume and validate_report.is_file()):
-        run_command(
+        validation_code = run_command(
             [
                 sys.executable,
                 str(r2_root / "verify_tracking_inputs.py"),
@@ -365,38 +469,44 @@ def run_r2(rows: list[dict], output: Path, workers: int, resume: bool):
             work / "01_verify.log",
             allow_failure=True,
         )
+        if validation_code not in (0, 2):
+            raise RuntimeError(f"R2 input validation failed ({validation_code})")
 
     if not validate_report.is_file():
         raise RuntimeError("R2 input validation did not produce a report")
 
-    with validate_report.open(
-        "r", encoding="utf-8-sig", newline=""
-    ) as stream:
-        validation_rows = list(csv.DictReader(stream))
-    validation = {
-        text(row.get("case_id")): text(row.get("status"))
-        for row in validation_rows
-    }
-    ready_ids = {
-        case_id for case_id, status in validation.items()
-        if status == "ready"
-    }
+    validation_data = pd.read_csv(validate_report, dtype={"case_id": str})
+    if "case_id" in validation_data:
+        validation_data["case_id"] = validation_data["case_id"].astype("string").str.strip()
+    validation = {row["case_id"]: row for row in validation_data.to_dict("records")
+                  if pd.notna(row.get("case_id")) and str(row["case_id"]).strip()}
+    ready = []
     for row in eligible:
         case_id = row["case_id"]
-        if case_id not in ready_ids:
-            unavailable[case_id] = {
-                "status": "input_validation_failed",
-                "reason": validation.get(
-                    case_id, "missing_from_input_validation_report"
-                ),
-            }
-
-    eligible = [row for row in eligible if row["case_id"] in ready_ids]
+        checked = validation.get(case_id)
+        reason = "missing_input_validation_row"
+        if checked is not None:
+            reason = text(checked.get("status"))
+            if reason == "ready":
+                width = pd.to_numeric(checked.get("width"), errors="coerce")
+                height = pd.to_numeric(checked.get("height"), errors="coerce")
+                if width == 1260 and height == 910:
+                    ready.append(row)
+                    continue
+                reason += f";unsupported_resolution:{width}x{height}_expected_1260x910"
+        unavailable[case_id] = {"status": "failed_input_validation", "reason": reason}
+    eligible = ready
+    manifest = work / "r2_manifest_ready.csv"
     write_csv(manifest, eligible)
+    fingerprint_file = work / "r2_manifest_ready.sha256"
+    ready_hash = sha256(manifest)
+    if resume and (not fingerprint_file.is_file() or fingerprint_file.read_text().strip() != ready_hash):
+        raise ResumeMismatchError("R2 ready manifest fingerprint missing or changed; use a new --output / --work-dir")
+    fingerprint_file.write_text(ready_hash + "\n", encoding="ascii")
     if not eligible:
         return {}, unavailable
 
-    run_command(
+    tracking_code = run_command(
         [
             sys.executable,
             str(r2_root / "run_tracking_batch.py"),
@@ -409,8 +519,11 @@ def run_r2(rows: list[dict], output: Path, workers: int, resume: bool):
         ],
         r2_root,
         work / "02_tracking.log",
+        allow_failure=True,
     )
 
+    if tracking_code not in (0, 2):
+        raise RuntimeError(f"R2 tracking failed ({tracking_code})")
     tracking_status_path = tracking_run / "resumable_status.json"
     if not tracking_status_path.is_file():
         raise RuntimeError("R2 tracking did not produce resumable_status.json")
@@ -428,15 +541,36 @@ def run_r2(rows: list[dict], output: Path, workers: int, resume: bool):
         if case_id not in successful_ids:
             record = case_status.get(case_id, {})
             unavailable[case_id] = {
-                "status": "failed",
+                "status": "failed_tracking",
                 "reason": (
                     "r2_tracking_failed"
                     f";return_code={record.get('return_code')}"
                 ),
             }
 
+    for case_id in set(unavailable) & {row["case_id"] for row in eligible}:
+        output_path = case_status.get(case_id, {}).get("output")
+        if output_path:
+            reason_file = Path(output_path) / "case_status.csv"
+            if reason_file.is_file():
+                details = pd.read_csv(reason_file, dtype={"case_id": str})
+                if "reason" in details and details["reason"].notna().any():
+                    unavailable[case_id]["reason"] += ";" + ";".join(details["reason"].dropna().astype(str))
     if not successful_ids:
         return {}, unavailable
+    tracking_run, success_fingerprint = completed_tracking_source(work, case_status, successful_ids)
+    success_lock = work / "r2_successful_inputs.sha256"
+    same_success = success_lock.is_file() and success_lock.read_text().strip() == success_fingerprint
+    # Successful-set or attempt-output changes select fresh downstream directories.
+    # Earlier runs remain available for audit; no stale table can be reused.
+    revision = work / "downstream" / success_fingerprint
+    revision.mkdir(parents=True, exist_ok=True)
+    longitudinal = revision / "longitudinal_run"
+    reproducibility = revision / "reproducibility_run"
+    consensus = revision / "medium_consensus_run"
+    frozen_inputs = revision / "frozen_model_inputs"
+    success_lock.write_text(success_fingerprint + "\n", encoding="ascii")
+    resume = resume and same_success
 
     if not (
         resume
@@ -518,7 +652,8 @@ def run_r2(rows: list[dict], output: Path, workers: int, resume: bool):
         frozen_inputs / "main.csv",
         dtype={"case_id": str},
     )
-    data["case_id"] = data["case_id"].astype(str).str.strip()
+    if "case_id" in data:
+        data["case_id"] = data["case_id"].astype("string").str.strip()
     retain = (
         data["retained_for_patient_model"]
         .astype(str)
@@ -610,7 +745,7 @@ def main():
             saved = args.output / "cases" / text(row["case_id"]) / "final_dynamic_row.json"
             if not saved.is_file():
                 raise FileNotFoundError(f"--skip-a0 requires existing {saved}")
-            a0_rows.append(json.loads(saved.read_text(encoding="utf-8")))
+            a0_rows.append(checked_saved_row(saved, row))
     else:
         a0_rows = run_a0_m1_mse(rows, args.output, args.resume)
     if args.skip_r2:
@@ -623,6 +758,8 @@ def main():
                 args.r2_workers,
                 args.resume,
             )
+        except ResumeMismatchError:
+            raise
         except Exception as exc:
             r2_map = {}
             r2_unavailable = {
@@ -665,6 +802,7 @@ def main():
                 R2_failure_reason=unavailable["reason"],
                 R2_version=R2_VERSION,
             )
+        row.pop("a0_input_fingerprint", None)
         final.append(row)
     table = args.output / "FINAL_DYNAMIC_FEATURES.csv"
     write_csv(table, final)

@@ -119,8 +119,10 @@ def main() -> None:
         args.longitudinal_run / "longitudinal_region_frequency.csv",
         dtype={"case_id": str},
     )
-    source_regions["case_id"] = source_regions["case_id"].astype(str).str.strip()
-    baseline["case_id"] = baseline["case_id"].astype(str).str.strip()
+    if "case_id" in source_regions.columns:
+        source_regions["case_id"] = source_regions["case_id"].astype("string").str.strip()
+    if "case_id" in baseline.columns:
+        baseline["case_id"] = baseline["case_id"].astype("string").str.strip()
     cache_paths = longitudinal.cache_map(args.source_run)
     records = []
     cases = sorted(cache_paths)

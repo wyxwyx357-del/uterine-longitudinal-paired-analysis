@@ -88,8 +88,8 @@ KEY_PAIRS = [
 ]
 
 CLINICAL_COLUMN_ALIASES = {
-    "exam_id": ["检查ID"],
-    "patient_group_source": ["患者分组"],
+    "exam_id": ["检查ID", "exam_id"],
+    "patient_group_source": ["患者分组", "patient_group_source", "patient_id"],
     "source_exam_order": ["患者内检查序号"],
     "exam_datetime": ["检查时间"],
     "transfer_date": ["对应移植日期", "移植日期"],
@@ -120,6 +120,16 @@ CLINICAL_COLUMN_ALIASES = {
 }
 
 AUTO_COLUMN_ALIASES = {
+    "a0_failure_reason": ["a0_failure_reason"],
+    "a0_source": ["a0_source"],
+    "anterior_common_region_duration_s": ["anterior_common_region_duration_s"],
+    "posterior_common_region_duration_s": ["posterior_common_region_duration_s"],
+    "unique_window_count": ["unique_window_count"],
+    "paired_window_count": ["paired_window_count"],
+    "mean_spatial_columns": ["mean_spatial_columns"],
+    "ambiguous_cross_wall_prop_pairs": ["ambiguous_cross_wall_prop_pairs"],
+    "m1_minmax_physical_cutoff": ["m1_minmax_physical_cutoff"],
+
     "exam_id": ["exam_id", "检查ID", "record_id", "case_id"],
     "anterior_amplitude": ["anterior_amplitude", "amp_anterior", "anterior_amp"],
     "posterior_amplitude": ["posterior_amplitude", "amp_posterior", "posterior_amp"],

@@ -173,3 +173,5 @@ missing_policy = leave blank/NaN; never replace with zero
 ```
 
 动态特征阶段不读取妊娠结局，也不根据AUC改阈值。
+
+`mm_per_processed_pixel` may be blank. The deprecated imputation entry is absent from tracked HEAD and is not a production entry.
