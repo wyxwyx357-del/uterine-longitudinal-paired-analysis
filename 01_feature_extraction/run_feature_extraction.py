@@ -56,6 +56,11 @@ def main() -> int:
         help="Optional legacy projected alias; set to an empty string is not supported.",
     )
     parser.add_argument("--no-compat-auto-features", action="store_true")
+    parser.add_argument(
+        "--replace-published-output",
+        action="store_true",
+        help="Explicitly allow replacing an existing stable FINAL_DYNAMIC_FEATURES.csv after a successful new formal run.",
+    )
     parser.add_argument("--r2-workers", type=int, default=1)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--skip-r2", action="store_true")
@@ -103,6 +108,11 @@ def main() -> int:
         )
 
     # Preserve the exact frozen table as the formal cross-module contract.
+    if args.final_features.exists() and not args.replace_published_output:
+        raise FileExistsError(
+            f"Published formal feature table already exists: {args.final_features}. "
+            "Pass --replace-published-output only when intentional."
+        )
     atomic_copy(frozen_table, args.final_features)
 
     # Compatibility only: projected/renamed subset for older scripts.
