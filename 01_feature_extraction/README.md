@@ -107,12 +107,6 @@ outputs/auto_features.csv
 
 可以使用 `--no-compat-auto-features` 关闭兼容投影。
 
-正式运行安全规则：
-
-- 新运行必须使用空的/new `--work-dir`；非空目录只有在 `--resume` 时允许使用；
-- `--resume` 会核对原 manifest 值及所有已引用输入文件的路径、大小和 SHA256；输入变化时拒绝复用旧结果；
-- 若稳定发布路径 `outputs/FINAL_DYNAMIC_FEATURES.csv` 已存在，必须显式传 `--replace-published-output` 才允许替换，避免无意覆盖历史正式表。
-
 ## Input expectations
 
 combined current workflow 的 manifest 可以包含：
@@ -131,7 +125,7 @@ mm_per_processed_pixel
 
 A0 若已有完整 spacetime cache 可复用；否则需要 video + annotation + pose。
 
-R2 需要现有 video + R2 tracking seed + nodes。mm_per_processed_pixel 为可选空间尺度字段；为空不阻止像素域频率计算。当前工作流不会自动生成缺失的 R2 tracking / nodes 输入。
+R2 需要现有 video + R2 tracking seed + nodes + pixel scale。当前工作流不会自动生成缺失的 R2 输入。
 
 ## Main feature fields
 
@@ -179,3 +173,5 @@ missing_policy = leave blank/NaN; never replace with zero
 ```
 
 动态特征阶段不读取妊娠结局，也不根据AUC改阈值。
+
+`mm_per_processed_pixel` may be blank. The deprecated imputation entry is absent from tracked HEAD and is not a production entry.

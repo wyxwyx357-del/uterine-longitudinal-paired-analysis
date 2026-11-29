@@ -53,8 +53,10 @@ def main() -> None:
     )[
         KEYS + ["consensus_frequency_cpm", "validated_stable_medium"]
     ]
-    regions["case_id"] = regions["case_id"].astype(str).str.strip()
-    consensus["case_id"] = consensus["case_id"].astype(str).str.strip()
+    if "case_id" in regions.columns:
+        regions["case_id"] = regions["case_id"].astype("string").str.strip()
+    if "case_id" in consensus.columns:
+        consensus["case_id"] = consensus["case_id"].astype("string").str.strip()
     data = regions.merge(consensus, on=KEYS, how="left", validate="one_to_one")
     summary = {
         "clinical_outcome_read": False,

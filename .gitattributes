@@ -1,4 +1,4 @@
-# Keep frozen source hashes stable across Windows/Linux checkouts.
+* text=auto
 *.py text eol=lf
 *.json text eol=lf
 *.csv text eol=lf

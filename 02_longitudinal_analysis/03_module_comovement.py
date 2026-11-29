@@ -202,15 +202,13 @@ def endometrium_type_transition_summary(df: pd.DataFrame) -> tuple[pd.DataFrame,
             if pd.isna(type_a) or pd.isna(type_b):
                 continue
 
-            type_a = str(type_a).strip()
-            type_b = str(type_b).strip()
             row = {
                 "patient_id": patient_id,
                 "from_exam_id": a["exam_id"],
                 "to_exam_id": b["exam_id"],
                 "type_from": type_a,
                 "type_to": type_b,
-                "type_changed": type_a != type_b,
+                "type_changed": str(type_a).strip() != str(type_b).strip(),
             }
 
             for col in targets:

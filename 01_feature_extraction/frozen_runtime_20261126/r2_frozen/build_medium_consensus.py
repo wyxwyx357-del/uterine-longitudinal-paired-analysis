@@ -62,9 +62,12 @@ def main() -> None:
         args.reproducibility_run / "region_reproducibility_details.csv",
         dtype={"case_id": str},
     )
-    source_regions["case_id"] = source_regions["case_id"].astype(str).str.strip()
-    baseline["case_id"] = baseline["case_id"].astype(str).str.strip()
-    reproducibility["case_id"] = reproducibility["case_id"].astype(str).str.strip()
+    if "case_id" in source_regions.columns:
+        source_regions["case_id"] = source_regions["case_id"].astype("string").str.strip()
+    if "case_id" in baseline.columns:
+        baseline["case_id"] = baseline["case_id"].astype("string").str.strip()
+    if "case_id" in reproducibility.columns:
+        reproducibility["case_id"] = reproducibility["case_id"].astype("string").str.strip()
     medium = baseline.loc[
         baseline["longitudinal_technical_confidence"].eq("medium")
     ].copy()

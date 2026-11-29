@@ -1,15 +1,10 @@
 {
-  "lock_version": "PIPELINE_ORCHESTRATION_LOCK_20261129_FIX4",
-  "purpose": "Formal feature-extraction orchestration only; algorithm definitions remain locked separately in frozen_runtime_20261126/SOURCE_LOCK.json",
-  "algorithm_definition_unchanged": true,
-  "git_blob_sha1": {
-    "01_feature_extraction/run_feature_extraction.py": "165b9eaecbcf0414a8f7d36eef1cedfd648c7705",
-    "01_feature_extraction/export_auto_features.py": "7419388eadddd35e8a040ce8771791a7f6f6bd18",
-    "01_feature_extraction/frozen_runtime_20261126/run_final_batch.py": "47047b0a75ecf2a228df0a71cd4a6cf88a5c85a7",
-    "01_feature_extraction/frozen_runtime_20261126/verify_environment.py": "ade09ea4e2995779e09e3127a37addc4f219ccb6",
-    "01_feature_extraction/frozen_runtime_20261126/preflight_tests.py": "f2a4d9c087dd437f947743f91f23102ef9c80db8",
-    "01_feature_extraction/frozen_runtime_20261126/FINAL_PIPELINE_SPEC.json": "e3f881659a8020d550ccba4f0188f97ddb6b2dc8",
-    "01_feature_extraction/frozen_runtime_20261126/SOURCE_LOCK.json": "650a4d9cc6cd56f0c22a770fb1d3ff9ff5427bac",
-    "01_feature_extraction/frozen_runtime_20261126/manifest_template.csv": "afbdac923869a5c301e50bfbd01f8de6537d4e0e"
+  "status": "deprecated_compatibility_mirror",
+  "superseded_by": "frozen_runtime_20261126/SOURCE_LOCK.json#orchestration_sha256",
+  "orchestration_sha256": {
+    "FINAL_PIPELINE_SPEC.json": "2d2310079158b1483297945d3b1555b1d64544122bf360507cf278c11ec2f966",
+    "run_final_batch.py": "8f3c6d94422343dc603756232cd57903a3f47aced899cec237b02140c0854139",
+    "../run_feature_extraction.py": "9bdb89d87f6cf161b1695e3dfab1afbe25d876e881ac6a8c6ead2116630977c3",
+    "../export_auto_features.py": "b0de5867899acf4266765aee1d205b22cfb034c050308ed6c925b5b3b1001262"
   }
 }
