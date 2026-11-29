@@ -96,7 +96,6 @@ def build_input_snapshot(rows: list[dict]) -> dict:
                     st = p.stat()
                     info.update(
                         size=int(st.st_size),
-                        mtime_ns=int(st.st_mtime_ns),
                         sha256=sha256(p),
                     )
                 item[key] = info
