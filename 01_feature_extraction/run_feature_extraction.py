@@ -71,6 +71,11 @@ def main() -> int:
         raise FileNotFoundError(FROZEN_ENTRY)
     if not args.manifest.is_file():
         raise FileNotFoundError(args.manifest)
+    if args.final_features.exists() and not args.replace_published_output:
+        raise FileExistsError(
+            f"Published formal feature table already exists: {args.final_features}. "
+            "Pass --replace-published-output only when intentional."
+        )
 
     env = os.environ.copy()
     previous = env.get("PYTHONPATH", "")
@@ -108,11 +113,6 @@ def main() -> int:
         )
 
     # Preserve the exact frozen table as the formal cross-module contract.
-    if args.final_features.exists() and not args.replace_published_output:
-        raise FileExistsError(
-            f"Published formal feature table already exists: {args.final_features}. "
-            "Pass --replace-published-output only when intentional."
-        )
     atomic_copy(frozen_table, args.final_features)
 
     # Compatibility only: projected/renamed subset for older scripts.
