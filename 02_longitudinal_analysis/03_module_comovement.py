@@ -8,6 +8,25 @@ import pingouin as pg
 import config as cfg
 
 
+RMCORR_CI_COLUMNS = ("CI95%", "CI95", "ci95", "ci95%")
+
+
+def _extract_rmcorr_ci95(result: pd.DataFrame):
+    """Return pingouin's native rmcorr CI without changing its statistical definition."""
+    for column in RMCORR_CI_COLUMNS:
+        if column not in result.columns:
+            continue
+        value = result[column].iloc[0]
+        if isinstance(value, (list, tuple, np.ndarray, pd.Series)):
+            arr = np.asarray(value).reshape(-1)
+            if arr.size == 2:
+                return f"[{arr[0]}, {arr[1]}]", column
+        if pd.isna(value):
+            return np.nan, column
+        return str(value), column
+    return np.nan, None
+
+
 def _load_analysis_data() -> pd.DataFrame:
     path = cfg.TABLES / "master_long.csv"
     if not path.exists():
@@ -81,7 +100,8 @@ def run_rm_corr(df: pd.DataFrame) -> pd.DataFrame:
             r = float(result["r"].iloc[0])
             pval = float(result["pval"].iloc[0])
             dof = float(result["dof"].iloc[0])
-            ci = result["CI95%"].iloc[0] if "CI95%" in result.columns else np.nan
+            ci, ci_column = _extract_rmcorr_ci95(result)
+            pg_version = getattr(pg, "__version__", "unknown")
 
             rows.append(
                 {
@@ -93,7 +113,13 @@ def run_rm_corr(df: pd.DataFrame) -> pd.DataFrame:
                     "rmcorr_r": r,
                     "rmcorr_dof": dof,
                     "rmcorr_p": pval,
-                    "rmcorr_ci95": str(ci),
+                    "rmcorr_ci95": ci,
+                    "rmcorr_ci95_source_column": ci_column if ci_column is not None else "",
+                    "pingouin_version": pg_version,
+                    "rmcorr_ci95_status": (
+                        "ok" if ci_column is not None
+                        else f"missing_from_pingouin:{pg_version}"
+                    ),
                     "note": (
                         "Exploratory repeated-measures association; "
                         "interpret with individual trajectories and clinical timing."

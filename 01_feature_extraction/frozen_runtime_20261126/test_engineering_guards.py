@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT.parents[1] / '02_longitudinal_analysis'))
 master = module('engineering_master', ROOT.parents[1] / '02_longitudinal_analysis/01_build_master_table.py')
 export = module('engineering_export', ROOT.parent / 'export_auto_features.py')
 feature_entry = module('engineering_feature_entry', ROOT.parent / 'run_feature_extraction.py')
+comovement = module('engineering_comovement', ROOT.parents[1] / '02_longitudinal_analysis/03_module_comovement.py')
 
 
 def rejects(call):
@@ -319,11 +320,39 @@ def test_a0_failure_null_schema():
         assert row["a0_failure_reason"]
         assert row["pipeline_version"] == batch.PIPELINE_VERSION
 
+
+def test_rmcorr_ci_compatibility():
+    old_pairs = list(comovement.cfg.KEY_PAIRS)
+    old_min = comovement.cfg.MIN_RMCORR_PATIENTS
+    comovement.cfg.KEY_PAIRS = [("x", "y")]
+    comovement.cfg.MIN_RMCORR_PATIENTS = 2
+    df = pd.DataFrame({
+        "patient_id": ["p1", "p1", "p2", "p2"],
+        "x": [1.0, 2.0, 2.0, 3.0],
+        "y": [1.5, 2.5, 2.0, 3.5],
+    })
+    try:
+        native = pd.DataFrame({
+            "r": [0.5], "dof": [2.0], "pval": [0.1], "CI95": [[-0.2, 0.8]]
+        })
+        with patch.object(comovement.pg, "rm_corr", return_value=native):
+            out = comovement.run_rm_corr(df).iloc[0]
+        assert out["rmcorr_r"] == 0.5 and out["rmcorr_dof"] == 2.0 and out["rmcorr_p"] == 0.1
+        assert out["rmcorr_ci95"] != "nan" and out["rmcorr_ci95_status"] == "ok"
+        no_ci = pd.DataFrame({"r": [0.5], "dof": [2.0], "pval": [0.1]})
+        with patch.object(comovement.pg, "rm_corr", return_value=no_ci):
+            out2 = comovement.run_rm_corr(df).iloc[0]
+        assert pd.isna(out2["rmcorr_ci95"])
+        assert str(out2["rmcorr_ci95_status"]).startswith("missing_from_pingouin:")
+    finally:
+        comovement.cfg.KEY_PAIRS = old_pairs
+        comovement.cfg.MIN_RMCORR_PATIENTS = old_min
+
 def main():
-    for test in [test_environment,test_preflight,test_ids,test_merge_audit,test_isolation,test_resume_and_cache,test_nonempty_output_guard,test_published_output_guard,test_a0_failure_null_schema]:
+    for test in [test_environment,test_preflight,test_ids,test_merge_audit,test_isolation,test_resume_and_cache,test_nonempty_output_guard,test_published_output_guard,test_a0_failure_null_schema,test_rmcorr_ci_compatibility]:
         test()
         print(test.__name__+': PASS',flush=True)
-    print('ENGINEERING GUARDS: 9/9 PASS')
+    print('ENGINEERING GUARDS: 10/10 PASS')
 
 
 if __name__=='__main__':
