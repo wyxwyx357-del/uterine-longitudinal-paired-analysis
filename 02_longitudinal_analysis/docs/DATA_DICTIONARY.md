@@ -15,7 +15,7 @@
 
 | column | meaning |
 |---|---|
-| exam_date | 检查日期；如存在重识别风险，不进入公开数据 |
+| exam_datetime | 检查日期/时间；如存在重识别风险，不进入公开数据 |
 | days_from_first_exam | 相对第一次检查的天数，可用于替代真实日期 |
 | days_to_transfer | 检查距移植的相对天数 |
 
@@ -71,13 +71,15 @@
 ## 可选混杂/质量字段
 
 建议本地保留：
-- treatment_protocol
-- embryo_stage
-- embryo_quality
-- embryo_count
+- protocol
+- embryo_info
+- embryo_num
 - tracking_valid_fraction
-- video_qc
-- pose_source
+- a0_failure_reason / a0_source
+- anterior_common_region_duration_s / posterior_common_region_duration_s
+- unique_window_count / paired_window_count / mean_spatial_columns
+- ambiguous_cross_wall_prop_pairs / m1_minmax_physical_cutoff
+- video_qc / pose_source（兼容可选字段；正式动态运行时可能为空）
 
 ## 数据导出原则
 
