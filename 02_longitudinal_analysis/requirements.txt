@@ -1,0 +1,10 @@
+numpy
+pandas
+scipy
+scikit-learn
+statsmodels
+openpyxl
+matplotlib
+
+# Analysis dependencies only; CUDA cv2 remains an extraction prerequisite.
+# Do not install opencv-python or opencv-contrib-python over CUDA OpenCV.

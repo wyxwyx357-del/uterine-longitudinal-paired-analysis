@@ -39,3 +39,16 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local analysis inputs, reports, and private release checks
+*.pyc
+*.xlsm
+*.pkl
+*.log
+*.png
+*.jpg
+*.jpeg
+# Future purely synthetic figures may use an explicitly reviewed directory whitelist.
+_private/
+private/
+.env.local

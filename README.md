@@ -1,212 +1,102 @@
-# Uterine longitudinal ultrasound project
+# Uterine dynamic measurements and prespecified clinical analysis
 
-本仓库用于同一患者多次超声检查的动态特征提取与纵向分析，正式拆成两个模块：
+This repository contains frozen measurement code, synthetic tests and analysis
+entry points. Clinical tables, videos, annotations, trajectories, patient-level
+features, private selection rules and generated results are local-only inputs.
 
-```text
-视频 / 已有追踪与节点输入
-        ↓
-01_feature_extraction/
-        ↓
-outputs/FINAL_DYNAMIC_FEATURES.csv
-        ↓
-02_longitudinal_analysis/
-        ↓
-master_long.csv
-        ↓
-患者内变化 / 模块联动 / 成功失败自身对照
-```
+## Final primary measurements
 
-## 01_feature_extraction — measurement
+The locked measurement specification is v2-frozen-20261130-cov70-span70.
+The six primary columns are:
 
-负责“动态特征怎么算出来”。
+- v2_anterior_robust_amplitude
+- v2_posterior_robust_amplitude
+- v2_bilateral_corr_zero
+- anterior_ER_mean_paired
+- posterior_ER_mean_paired
+- record_MSE_time_equal
 
-当前正式 integrated runtime：
+The publication name of the last variable is Inter-wall Energy-Ratio Mean Squared
+Difference (ER-MSD; internal field: record_MSE_time_equal). It is not multiscale
+entropy. See docs/FINAL_FEATURE_DEFINITIONS.md for interpretation and limits.
 
-```text
-01_feature_extraction/frozen_runtime_20261126/
-```
+Measurement development and stage A freezing do not use pregnancy outcomes.
+Clinical analysis reads authorized clinical outcomes separately.
+R2_frequency_cpm is outside final primary analysis on source-based construct
+validity grounds; docs/R2_MEASUREMENT_SCOPE_AND_EXCLUSION.md states the precise
+blinding scope and timing. M1 and centered pair-length variables are exploratory.
 
-正式 pipeline version：
+## Layout
 
-```text
-UTERINE_DYNAMIC_FINAL_BATCH_20261126_V1
-```
+- 01_feature_extraction/frozen_runtime_20261126/: unchanged tracked V1 baseline.
+- 01_feature_extraction/v2_shadow/: frozen V2 numerical implementation, export
+  entry points and synthetic validation tests.
+- 02_longitudinal_analysis/: explicit-input clinical analysis and synthetic tests.
+- docs/: public measurement definitions and scope decisions.
+- data_raw/, outputs/, private/ and _private/: local-only ignored locations.
 
-包含当前锁定的：
+## Environment
 
-- A0 tracking / 约2 s radial spacetime；
-- anterior / posterior amplitude；
-- ER；
-- record MSE；
-- M1 significant propagation activity；
-- R2 current longitudinal posterior frequency；
-- source/environment/preflight checks。
+Use the validated Python environment recorded with the sealed local analysis.
+Root requirements and 02_longitudinal_analysis/requirements.txt declare direct
+scientific dependencies. Exact reproduction retains the original environment,
+random sources, split seeds and fixed model parameters.
 
-R2 正式版本：
+Feature extraction requires CUDA-enabled OpenCV with CUDA Sparse PyrLK.
+Do not replace it with opencv-python or opencv-contrib-python. Clinical analysis
+does not substitute a tracking algorithm.
 
-```text
-R2_LONGITUDINAL_POSTERIOR_FROZEN_CANDIDATE_V1_1_20261106
-```
+## Explicit clinical-analysis inputs
 
-current R2 位于：
+All three analysis scripts require --features, --spec, --clinical-excel and
+--out-dir. They do not search a desktop or guess a clinical filename. Duplicate
+examinations additionally require --dedup-override with explicit local selection
+rules; no study identifier is embedded as a fallback.
 
-```text
-01_feature_extraction/frozen_runtime_20261126/r2_frozen/
-```
+Example with neutral paths:
 
-它是 current locked workflow，不声称等同于此前尝试恢复的 historical requested SHA set。
+    python 02_longitudinal_analysis/eval_final_publication_tables.py --features data_raw/features.csv --spec data_raw/feature_spec.json --clinical-excel data_raw/clinical.xlsx --out-dir outputs/final_tables --dedup-override _private/dedup_override.json
 
-### Feature extraction run
+The other entry points are eval_stage_a_classifier.py and stage_a_hq_embryo.py
+with the same path arguments. Distribute the shared parsing and cohort helpers
+and their tests together.
 
-manifest 模板：
+A synthetic-only duplicate-rule example:
 
-```text
-01_feature_extraction/frozen_runtime_20261126/manifest_template.csv
-```
+    {"expected_raw_rows": 3, "expected_unique_exams": 2, "duplicates": [{"case_id": "SYNTH_CASE_01", "data_row_positions": [1, 3], "keep_data_row": 1}]}
 
-正式入口：
+Positions count data rows, excluding the header. Rules must match all duplicates,
+their positions and the selected row. Missing or stale rules fail. Actual rules
+remain in an ignored private location.
 
-```bash
-python 01_feature_extraction/run_feature_extraction.py \
-  --manifest <manifest.csv> \
-  --work-dir 01_feature_extraction/outputs/frozen_run \
-  --r2-workers 1
-```
+Final prediction fixes L2 logistic models at C=1.0 and C=0.1, unweighted as primary
+and balanced as sensitivity. Preprocessing and two prespecified interactions are
+fitted within training folds. Discrimination, calibration, decision curves and
+adjusted association are separate outputs. Unweighted probabilities are not
+automatically calibrated. Nonconvergent sparse-pathology estimates remain
+missing; there is no undisclosed replacement estimator.
 
-成功后正式输出：
+## Synthetic tests
 
-```text
-01_feature_extraction/outputs/FINAL_DYNAMIC_FEATURES.csv
-```
+    python 01_feature_extraction/v2_shadow/test_shadow.py
+    python 01_feature_extraction/v2_shadow/test_v2_frozen_export.py
+    python 01_feature_extraction/v2_shadow/test_v2_frozen_batch.py
+    python 02_longitudinal_analysis/test_eval_stage_a_classifier.py
+    python 02_longitudinal_analysis/test_eval_final_publication_tables.py
 
-`auto_features.csv` 仅作为旧代码兼容投影，不是正式 source of truth。
+Tests use synthetic identifiers and inputs. Private cohort reproduction is an
+additional local check, not a reason to expose patient data in CI.
 
-### Environment
+## Data and release boundaries
 
-dynamic runtime 依赖：
+Do not commit clinical workbooks, videos, NPZ/CSV features, images, private JSON,
+patient rows, reports, logs or caches. Existing single-row CSV templates in the
+tracked frozen runtime are synthetic interface examples and remain unchanged.
+Ignoring files does not remove earlier Git history.
 
-```text
-01_feature_extraction/frozen_runtime_20261126/requirements.txt
-```
-
-CUDA LK 必须使用已有 CUDA-enabled OpenCV + `cudaoptflow`。
-
-不要安装普通 pip `opencv-python` 来替代 CUDA OpenCV，也不要静默退回 CPU 算法。
-
-环境检查：
-
-```bash
-python 01_feature_extraction/frozen_runtime_20261126/verify_environment.py
-python 01_feature_extraction/frozen_runtime_20261126/preflight_tests.py
-```
-
-详细来源：
-
-- [Feature extraction README](01_feature_extraction/README.md)
-- [Output schema](01_feature_extraction/OUTPUT_SCHEMA.md)
-- [Source provenance](01_feature_extraction/SOURCE_PROVENANCE.md)
-
-## 02_longitudinal_analysis — repeated examinations
-
-负责“同一患者不同检查怎么分析”。
-
-正式动态输入：
-
-```text
-01_feature_extraction/outputs/FINAL_DYNAMIC_FEATURES.csv
-```
-
-运行：
-
-```bash
-python 02_longitudinal_analysis/01_build_master_table.py
-python 02_longitudinal_analysis/02_delta_and_qc.py
-python 02_longitudinal_analysis/03_module_comovement.py
-python 02_longitudinal_analysis/04_outcome_self_control.py
-```
-
-分析重点：
-
-- 每行一次检查；
-- 同一患者保留2/3/4+次合格检查；
-- 相邻变化只作患者内轨迹/描述与QC；
-- 预设少量形态—血流—动态 repeated-measures association；
-- discordant-outcome患者做success vs failure自身对照；
-- 当前pilot不做AUC hunting、LASSO/SVM/XGBoost/深度学习。
-
-见 [Longitudinal analysis README](02_longitudinal_analysis/README.md)。
-
-## Outcome blindness
-
-动态 measurement chain 明确：
-
-```text
-outcomes_read = false
-```
-
-妊娠结局只进入第二模块统计阶段，不用于调整 tracking、frequency、M1、MSE 或 amplitude 算法。
-
-## Missing data
-
-统一原则：
-
-```text
-measurement failure != 0
-```
-
-R2/M1/MSE/amplitude/tracking 失败保持 blank / NaN，并尽可能保留 status / failure reason。
-
-## Privacy
-
-这是公开仓库。禁止提交：
-
-- 姓名、门诊号、身份证号、电话；
-- 原始临床表；
-- 超声视频、DICOM、截图；
-- 患者级 NPZ / tracking outputs；
-- 实名本地路径；
-- 本地 analysis outputs。
-
-真实数据和本地输出由 `.gitignore` 屏蔽。
-
-
-## Unified V1 entry point
-
-Users prepare one manifest and, when longitudinal analysis is needed, one
-clinical workbook. The two internal chains remain separate:
-
-```text
-manifest.csv + optional clinical.xlsx
-                |
-                v
-          run_pipeline.py
-                |
-       +--------+---------+
-       |                  |
-       v                  v
-01_feature_extraction   02_longitudinal_analysis
-tracking + features     same-patient longitudinal analysis
-       |
-       v
-FINAL_DYNAMIC_FEATURES.csv
-       |
-       +----> longitudinal stages 01 -> 02 -> 03
-              stage 04 only with --run-outcome-self-control
-```
-
-Feature extraction receives only `manifest.csv`; the orchestrator removes
-all longitudinal/clinical environment variables before invoking chain 1.
-`clinical.xlsx` is passed only to chain 2. A patient with one examination
-still receives feature extraction but does not enter paired longitudinal
-comparisons.
-
-Examples:
-
-```bash
-python run_pipeline.py --manifest manifest.csv --work-dir outputs/run1
-python run_pipeline.py --manifest manifest.csv --clinical clinical.xlsx --work-dir outputs/run2
-python run_pipeline.py --manifest manifest.csv --clinical clinical.xlsx --work-dir outputs/run3 --run-outcome-self-control
-```
-
-Both `01_feature_extraction/` and `02_longitudinal_analysis/` remain
-independently callable.
+Release checks compare scientific CSV rows, columns, categories, missing
+positions and numbers exactly with sealed local results. Runtime metadata,
+output paths and release-source hashes may differ. Numerical tolerances and
+random seeds are not changed to force agreement. Frozen originals and sealed
+outputs remain untouched. Publication does not imply external validation or
+causal interpretation of observational associations.
