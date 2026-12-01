@@ -28,9 +28,10 @@ V1_RETAINED = ['anterior_ER_mean_paired', 'posterior_ER_mean_paired',
                'record_MSE_time_equal', 'anterior_amplitude', 'posterior_amplitude',
                'm1_prop_rate_min_per_min']
 FEATURES = V1_RETAINED + list(contract.MAPPING)
-NEW_SCRIPTS = ['run_v2_frozen_batch.py', 'test_v2_frozen_batch.py']
-PRIORITY = ('pilot_40_manifest > workspace_ref/tech_manifest > D_upstream_root; '
+NEW_SOURCES = ['run_v2_frozen_batch.py', 'test_v2_frozen_batch.py', 'V2_FROZEN_SEMANTIC_SPEC.json']
+PRIORITY = ('pilot_manifest > workspace_ref/tech_manifest > D_upstream_root; '
             'same-tier full hashes must agree; lexical first only among identical inputs')
+SEMANTIC_SPEC = ROOT/'01_feature_extraction/v2_shadow/V2_FROZEN_SEMANTIC_SPEC.json'
 
 
 def canonical(path):
@@ -203,6 +204,21 @@ def inventory():
             if p.is_file() and '.git' not in p.relative_to(ROOT).parts}
 
 
+def git_observations_for_export():
+    """Keep strict Git provenance in a Git checkout, but permit source archives.
+
+    A downloaded source archive has no .git metadata. That is not a scientific
+    input failure, so ordinary export records the absence instead of requiring
+    Git-specific provenance. Integrity-baseline runs remain strict below.
+    """
+    if not (ROOT/'.git').exists():
+        return {'git_metadata_status': 'unavailable_no_git_metadata'}
+    try:
+        return contract.git_observations()
+    except RuntimeError:
+        return {'git_metadata_status': 'unavailable_incomplete_git_metadata'}
+
+
 def check_integrity(baseline, run_root, original_input_hashes, monitor, unit, stage_a=True):
     for group, files in baseline['groups'].items():
         for path, expected in files.items():
@@ -216,7 +232,7 @@ def check_integrity(baseline, run_root, original_input_hashes, monitor, unit, st
     now = inventory()
     assert not before_files-now, 'Preexisting file removed'
     added = now-before_files
-    allowed_sources = {'01_feature_extraction/v2_shadow/'+name for name in NEW_SCRIPTS}
+    allowed_sources = {'01_feature_extraction/v2_shadow/'+name for name in NEW_SOURCES}
     run_prefix = Path(run_root).relative_to(ROOT).as_posix()+'/'
     assert all(p in allowed_sources or p.startswith(run_prefix) for p in added), 'Unexpected new file'
     if stage_a:
@@ -232,7 +248,7 @@ def check_integrity(baseline, run_root, original_input_hashes, monitor, unit, st
                 real_video_frames_decoded=0 if stage_a else None, outcomes_read=False,
                 call_monitor_scope='stage_A_run',
                 monitored_frozen_call_counts=monitor['monitored_frozen_call_counts'],
-                only_two_new_sources_and_run_directory=True, new_files_count_at_integrity_check=len(added))
+                only_allowed_engineering_sources_and_run_directory=True, new_files_count_at_integrity_check=len(added))
 
 
 def load_frozen_entry():
@@ -294,22 +310,21 @@ def coverage(n, denominator):
 def report(stats, counts, checks, elapsed, stage_status, r2_ready, selection=None):
     if selection and selection.get('total')==counts['total']:
         selection_lines = [
-            '- Input selection follows the supplied manifest; exact string identifiers and manifest order are preserved.',
-            '- 优先级：pilot_40_manifest > workspace_ref/tech_manifest > D_upstream_root。同级仅在完整SHA一致时按字典序取首项；未出现同级不同SHA冲突。',
-            '- 26例pilot交集均沿用原锁定输入路径。4例A1差异病例按授权采用工作区2026-11-26版本；3例nodes差异病例采用已授权的pilot/工作区/技术manifest版本。',
-            '- 原两例A3缺合格pose_epoch，和其余17例一起保留为19例missing_upstream_input；没有生成或改造pose。']
+            '- Input selection follows the supplied manifest and matching local selection audit; exact string identifiers and manifest order are preserved.',
+            f'- Selection audit total={selection.get("total")}; manifest SHA was checked before the audit was accepted.',
+            '- Candidate-source priority is recorded as provenance only; the generic exporter does not reselect cases or optimize inputs.']
     else:
         selection_lines = ['- 输入选择由调用者提供的manifest定义；通用导出器不重新筛选病例或候选输入。',
                            f'- Pilot实际匹配数为{checks["3_pilot_equivalence"]["matched_cases"]}，按精确cache路径及SHA比对。']
-    lines = ['# 273例大队列 V1 A0＋冻结V2批跑报告' if counts['total']==273 else '# V1 A0＋冻结V2批跑报告', '',
+    lines = ['# V1 A0＋冻结V2批跑报告', '',
         f'- spec_version: `{VERSION}`',
         f'- 检查总数：{counts["total"]}；A0 completed：{counts["a0_completed"]}；缺A0上游：{counts["missing_a0"]}。',
         f'- R2当前状态：`{stage_status}`；正式manifest预留R2齐备输入{r2_ready}例。'+('本轮R2数值全部保持缺失。' if stage_status=='skipped_pending_stage_b' else 'R2数值从阶段B更新后的V1表原样继承。'),
-        '- outcomes_read=false；本轮视频解码帧数=0；A0追踪调用=0；R2调用=0。' if stage_status!='completed_stage_b' else '- outcomes_read=false；阶段B显式执行R2，本次不作零视频解码断言。',
-        '- 仅复用选定spacetime/tracks/layout缓存；19例缺上游者未补0。' if counts['missing_a0']==19 else '- 缺上游者全部保持NaN，未补0。', '',
+        '- outcomes_read=false；本V2导出阶段本身不解码视频、不调用A0追踪或R2；上游V1是否执行fresh A0由manifest输入路径决定。' if stage_status!='completed_stage_b' else '- outcomes_read=false；阶段B显式执行R2；上游V1/A0执行情况应按其独立日志解释。',
+        f'- 缺A0上游的{counts["missing_a0"]}例全部保持NaN，未补0。', '',
         '## 输入锁定与只读边界', '',
         *selection_lines,
-        '- 未修改冻结V1、既有Shadow源码与验证结果、40例pilot冻结输出或原始缓存；12个既有EOL文件列表与SHA完全不变。',
+        '- 未修改冻结V1、既有Shadow数值实现、既有验证结果或原始缓存；有完整integrity baseline时继续执行原严格Git/SHA门禁。',
         '- 内部逐例JSON、输入路径与执行日志按用户明确授权仅作为本地私有续跑缓存保存；本报告及汇总JSON仅含脱敏聚合。', '',
         '## 冻结测量与角色', '',
         '- 全部V2采用s_range=[0.2,0.8]、有效比例≥70%、有效数≥3、保留跨度≥70%；使用全部可分析截面，不搜索子集。',
@@ -317,7 +332,7 @@ def report(stats, counts, checks, elapsed, stage_status, r2_ready, selection=Non
         '- 双壁零延迟相关：冻结filtered_runs、共同连续段≥15s，段内(n−3)加权Fisher-z、跨截面Fisher-z；median仅敏感性/QC；不新增低活动度排除。',
         '- common_duration_s是各固定配对合格共同时间区间并集长度的跨配对均值，包含相关未定义但有时间支持的配对；min_wall_activity是每配对两壁pooled MAD较小值的跨配对中位数。',
         '- 探索③A严格在恒定(seg_inner,seg_outer,pose_epoch)且有效步连续、时长≥15s的块内计算 R(t)=(L(t)−median(L))/median(L)，再做样本加权RMS SD和跨截面mean。',
-        '- 正式主测量：V2前/后壁幅度、双壁相关，以及原样继承的V1 ER/MSE/R2；当前R2尚未计算。',
+        '- 正式主测量：V2前/后壁幅度、双壁相关，以及原样继承的V1 ER/MSE。R2_frequency_cpm保留为最终主分析外的工程归档字段，不属于六项primary measurements。',
         '- V1幅度仅历史对照/QC；严禁把V1与V2幅度作为独立预测变量同时进入同一模型。M1及③A为探索性；③B/ATF不进入正式核心列。', '',
         '## 覆盖率与分布', '',
         f'以下全部直接读取本次FINAL_DYNAMIC_FEATURES_V2.csv计算，分母分别为{counts["a0_completed"]}例A0完成检查与{counts["total"]}例总检查；分位数采用线性插值。', '',
@@ -333,13 +348,15 @@ def report(stats, counts, checks, elapsed, stage_status, r2_ready, selection=Non
         f'- 2 行列与V1零改写：{checks["2_rows_and_columns"]["rows"]}行；V1改写单元格=0；additional列数={len(COLUMNS)}（含case_id）；非键列名冲突=0；缺上游数值QC全空。',
         f'- 3 Pilot等价性：{checks["3_pilot_equivalence"]["matched_cases"]}例；最大数值绝对差={checks["3_pilot_equivalence"]["max_abs_diff"]:.17g}；非空数值一致单元格={checks["3_pilot_equivalence"]["equal_finite_numeric_cells"]}；缺失一致单元格={checks["3_pilot_equivalence"]["equal_missing_numeric_cells"]}。按原cache路径和SHA识别E/V编号别名，排除本轮跳过的R2字段。',
         '- 4 全队列完整病例幅度等价性：'+'；'.join(f'{name}: n={d["n"]}, max_abs_diff={d["max_abs_diff"]:.17g}' for name,d in checks['4_amplitude_equivalence']['walls'].items())+'。',
-        '- 5 只读完整性：所有受保护文件SHA零变化；三条diff门禁为空；12个EOL文件原样；仅新增两个指定脚本及本批目录产物。阶段A视频解码/追踪/R2调用均为0。', '',
+        '- 5 只读完整性：显式提供integrity baseline时继续执行原受保护文件SHA与Git门禁；普通导出至少核对本次V2输入哈希，并记录可用的Git provenance。', '',
         '## Git provenance', '']
     for key,value in checks['5_readonly_integrity']['git_provenance']['after'].items():
         if key!='git diff --name-only':
             lines.append(f'- `{key}` → `{value if value else "(empty)"}`')
+    v1_elapsed_text = (f'{elapsed["v1_seconds"]:.3f}s' if elapsed.get('v1_seconds') is not None
+                       else 'not recorded by this V2 exporter')
     lines += ['', '## 耗时与R2阶段B接口', '',
-        f'- 冻结V1 A0批跑：{elapsed["v1_seconds"]:.3f}s；V2导出及核验至生成报告前：{elapsed["v2_seconds"]:.3f}s。',
+        f'- 上游V1耗时：{v1_elapsed_text}；V2导出及核验至生成报告前：{elapsed["v2_seconds"]:.3f}s。',
         '- 冻结入口首次--skip-r2不生成R2续跑锁，不能把直接首次--resume --skip-a0描述为已就绪。',
         '- 新增通用脚本提供显式--stage-b-r2入口：首次调用未修改的run_r2(resume=False)完成R2初始化/计算，再调用未修改的冻结main(--resume --skip-a0)合并；之后可按原冻结入口续跑。该路径已作不执行追踪的接口单元测试，本轮没有执行真实阶段B。',
         '- 阶段B须使用本次完全未改的manifest和输入，并为阶段B的V2导出指定一个全新output-dir；当前五份V2产物不覆盖。', '']
@@ -402,12 +419,12 @@ def main():
     baseline = json.loads(args.integrity_baseline.read_text(encoding='utf-8')) if args.integrity_baseline else None
     run_root = args.integrity_baseline.parent.parent if args.integrity_baseline else args.output_dir.parent
     monitor_path = run_root/'_private/v1_execution_monitor.json'
-    monitor = json.loads(monitor_path.read_text()) if monitor_path.is_file() else dict(elapsed_seconds=0,monitored_frozen_call_counts={'read_video':0,'track_segments':0,'run_r2':0})
+    monitor = json.loads(monitor_path.read_text()) if monitor_path.is_file() else dict(elapsed_seconds=None,monitored_frozen_call_counts={'read_video':0,'track_segments':0,'run_r2':0})
     if baseline:
         checks['5_readonly_integrity'] = check_integrity(baseline, run_root, input_hashes, monitor, unit, not args.stage_b_r2)
     else:
         assert all(digest(p)==h for p,h in input_hashes.items())
-        obs = contract.git_observations()
+        obs = git_observations_for_export()
         checks['5_readonly_integrity'] = dict(status='PASS_INPUTS_ONLY',git_provenance={'after':obs},original_V2_input_NPZ_files=len(input_hashes))
     stats = {name:distribution([r.get(name,'') for r in final]) for name in FEATURES}
     counts = dict(total=len(final), a0_completed=sum(r['a0_status']=='completed' for r in final),
@@ -425,21 +442,26 @@ def main():
         selection = None
     if selection and not args.stage_b_r2:
         assert stage_status=='skipped_pending_stage_b'
-    elapsed = dict(v1_seconds=float(monitor['elapsed_seconds']),v2_seconds=time.monotonic()-started)
+    v1_elapsed = monitor.get('elapsed_seconds')
+    elapsed = dict(v1_seconds=(float(v1_elapsed) if v1_elapsed is not None else None),
+                   v2_seconds=time.monotonic()-started)
     report_text = report(stats,counts,checks,elapsed,stage_status,r2_ready,selection)
     with (args.output_dir/'V2_FEATURE_FREEZE_REPORT.md').open('x',encoding='utf-8') as stream:
         stream.write(report_text)
-    original_spec = ROOT/'01_feature_extraction/outputs/v2_frozen_20261130/V2_FEATURE_SPEC.json'
-    semantic = json.loads(original_spec.read_text(encoding='utf-8'))
-    keys = ['spec_version','missing_policy','primary_measurements','legacy_reference_qc','sensitivity_and_qc',
-            'exploratory_measurements','shadow_archived_not_in_core','collinearity_contract','spatial_rule','definitions']
+    if not SEMANTIC_SPEC.is_file():
+        raise FileNotFoundError(f'Tracked V2 semantic spec is missing: {SEMANTIC_SPEC}')
+    semantic = json.loads(SEMANTIC_SPEC.read_text(encoding='utf-8'))
+    keys = ['spec_version','missing_policy','primary_measurements','excluded_from_final_primary_analysis',
+            'legacy_reference_qc','sensitivity_and_qc','exploratory_measurements',
+            'shadow_archived_not_in_core','collinearity_contract','spatial_rule','definitions']
     spec = {key:semantic[key] for key in keys}
     spec.update(outcomes_read=False,r2_stage_status=stage_status,cohort=counts,status_counts=status_counts,
-        additional_columns=COLUMNS,selection_priority=PRIORITY,source_spec_sha256=digest(original_spec),
+        additional_columns=COLUMNS,selection_priority=PRIORITY,source_spec_sha256=digest(SEMANTIC_SPEC),
+        source_spec_path='01_feature_extraction/v2_shadow/V2_FROZEN_SEMANTIC_SPEC.json',
         manifest_sha256=digest(args.manifest),V1_left_table_sha256=digest(args.v1_csv),
         git_provenance=checks['5_readonly_integrity']['git_provenance'],
         protected_inputs_sha256=checks['5_readonly_integrity'].get('protected_group_sha256',{}),
-        new_source_sha256={name:digest(ROOT/'01_feature_extraction/v2_shadow'/name) for name in NEW_SCRIPTS},
+        new_source_sha256={name:digest(ROOT/'01_feature_extraction/v2_shadow'/name) for name in NEW_SOURCES},
         output_sha256={p.name:digest(p) for p in args.output_dir.iterdir() if p.is_file()},
         internal_private_cache_authorized=True,
         stage_b_interface='Explicit --stage-b-r2 initializes R2 with unmodified run_r2(resume=False), then invokes unmodified main --resume --skip-a0. Not executed in stage A.',

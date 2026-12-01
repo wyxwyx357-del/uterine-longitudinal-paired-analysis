@@ -26,12 +26,38 @@ R2_frequency_cpm is outside final primary analysis on source-based construct
 validity grounds; docs/R2_MEASUREMENT_SCOPE_AND_EXCLUSION.md states the precise
 blinding scope and timing. M1 and centered pair-length variables are exploratory.
 
+## Formal measurement entry
+
+The single formal V2 measurement entrypoint is:
+
+    python 01_feature_extraction/run_v2_measurement.py --manifest <manifest.csv> --work-dir <new_work_dir>
+
+It runs the unchanged frozen V1/A0 executor with R2 skipped, then calls the
+generic frozen V2 batch exporter. Patient count is read from the manifest and is
+not hard-coded. `01_feature_extraction/run_feature_extraction.py` remains the
+underlying V1 executor and is not the final V2 publication-feature entrypoint.
+
+Two outcome-blind input paths are supported:
+
+- Fresh A0: `video + annotation + pose.npz`.
+- Cached A0: `a0_tracks_cache + a0_layout_cache` with optional
+  `a0_spacetime_cache`.
+
+A spacetime cache alone is insufficient for frozen V2 because the matching
+tracks/layout pair is required for the V2 measurements. Clinical inputs are not
+accepted by the formal measurement entrypoint. The generic exporter does not
+require a previously generated local `outputs/.../V2_FEATURE_SPEC.json`.
+
 ## Layout
 
-- 01_feature_extraction/frozen_runtime_20261126/: unchanged tracked V1 baseline.
-- 01_feature_extraction/v2_shadow/: frozen V2 numerical implementation, export
-  entry points and synthetic validation tests.
-- 02_longitudinal_analysis/: explicit-input clinical analysis and synthetic tests.
+- 01_feature_extraction/run_v2_measurement.py: formal outcome-blind V2 measurement entry.
+- 01_feature_extraction/frozen_runtime_20261126/: unchanged tracked V1/A0 baseline.
+- 01_feature_extraction/v2_shadow/: frozen V2 numerical implementation, generic
+  batch export and synthetic validation tests.
+- 01_feature_extraction/v2_shadow/V2_FROZEN_SEMANTIC_SPEC.json: tracked V2
+  semantic contract used by the generic exporter; no local outputs are required.
+- 02_longitudinal_analysis/: optional downstream clinical analysis; it is not
+  called by the formal measurement pipeline.
 - docs/: public measurement definitions and scope decisions.
 - data_raw/, outputs/, private/ and _private/: local-only ignored locations.
 
@@ -42,9 +68,13 @@ Root requirements and 02_longitudinal_analysis/requirements.txt declare direct
 scientific dependencies. Exact reproduction retains the original environment,
 random sources, split seeds and fixed model parameters.
 
-Feature extraction requires CUDA-enabled OpenCV with CUDA Sparse PyrLK.
-Do not replace it with opencv-python or opencv-contrib-python. Clinical analysis
-does not substitute a tracking algorithm.
+Fresh A0 tracking from video requires CUDA-enabled OpenCV with CUDA Sparse PyrLK.
+Do not replace it with opencv-python or opencv-contrib-python. Reusing complete
+A0 caches and running the V2 feature/export layer does not invoke video tracking,
+so those paths and the synthetic V2 tests do not require a CUDA tracking run.
+Clinical analysis does not substitute a tracking algorithm. In a source archive
+without `.git` metadata, ordinary V2 export records Git provenance as unavailable;
+explicit integrity-baseline runs retain the strict Git/SHA checks.
 
 ## Explicit clinical-analysis inputs
 
@@ -81,6 +111,7 @@ missing; there is no undisclosed replacement estimator.
     python 01_feature_extraction/v2_shadow/test_shadow.py
     python 01_feature_extraction/v2_shadow/test_v2_frozen_export.py
     python 01_feature_extraction/v2_shadow/test_v2_frozen_batch.py
+    python 01_feature_extraction/test_run_v2_measurement.py
     python 02_longitudinal_analysis/test_eval_stage_a_classifier.py
     python 02_longitudinal_analysis/test_eval_final_publication_tables.py
 

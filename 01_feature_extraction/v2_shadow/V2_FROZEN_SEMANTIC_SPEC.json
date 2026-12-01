@@ -1,0 +1,77 @@
+{
+  "spec_version": "v2-frozen-20261130-cov70-span70",
+  "missing_policy": "blank/NaN; never impute zero; all V2 numeric QC blank for missing upstream input",
+  "primary_measurements": [
+    "v2_anterior_robust_amplitude",
+    "v2_posterior_robust_amplitude",
+    "v2_bilateral_corr_zero",
+    "anterior_ER_mean_paired",
+    "posterior_ER_mean_paired",
+    "record_MSE_time_equal"
+  ],
+  "excluded_from_final_primary_analysis": [
+    "R2_frequency_cpm"
+  ],
+  "legacy_reference_qc": [
+    "anterior_amplitude",
+    "posterior_amplitude"
+  ],
+  "sensitivity_and_qc": [
+    "v2_bilateral_corr_zero_median",
+    "coverage",
+    "retained_span",
+    "common_duration",
+    "min_wall_activity"
+  ],
+  "exploratory_measurements": [
+    "v2_exploratory_anterior_pair_length_centered",
+    "v2_exploratory_posterior_pair_length_centered",
+    "m1_prop_rate_min_per_min"
+  ],
+  "shadow_archived_not_in_core": [
+    "3B linear-detrended pair-length",
+    "4 fixed-noise ATF"
+  ],
+  "collinearity_contract": "Use V2 robust amplitude as the primary Amplitude. V1 amplitude is historical reference/QC only. Never jointly enter V1 and V2 Amplitude as independent predictors in the same model.",
+  "spatial_rule": {
+    "name": "cov70_span70",
+    "s_range": [0.2, 0.8],
+    "minimum_fraction": 0.7,
+    "minimum_count": 3,
+    "minimum_retained_span_fraction": 0.7,
+    "numerical_boundary_tolerance": 1e-12,
+    "valid_fraction": "finite analyzable count / all requested count",
+    "retained_span_fraction": "(max(s_valid)-min(s_valid))/(max(s_requested)-min(s_requested))",
+    "aggregation_members": "all analyzable sections/pairs",
+    "subset_search_permitted": false
+  },
+  "definitions": {
+    "robust_amplitude": {
+      "input": "V1 epsilon_2s",
+      "filter": "exact frozen band_limited_signal; 0.5-5 cycles/min; native continuous runs >=12 s; no gap bridging",
+      "temporal": "sqrt(sum_b(n_b * population_SD_b**2)/sum_b(n_b))",
+      "spatial": "arithmetic mean over all analyzable sections"
+    },
+    "bilateral_corr_zero": {
+      "input": "V1 A_2s, exact frozen filtered_runs",
+      "common_run_minimum_s": 15,
+      "within_pair": "tanh(sum_b((n_b-3)*atanh(clip(r_b,+/-(1-1e-7))))/sum_b(n_b-3))",
+      "across_pairs": "tanh(mean_j(atanh(r_j)))",
+      "sensitivity": "median_j(r_j) under identical cov70_span70",
+      "undefined_Pearson": "variance <=1e-12 or undefined r remains NaN",
+      "additional_low_activity_exclusion": false,
+      "common_duration_s": "For each fixed pair with >=15s common runs, union [interval_start_s[a],interval_end_s[b-1]]; then arithmetic mean across all common-supported pairs, including undefined Pearson pairs",
+      "min_wall_activity": "Within each common-supported pair: min over two walls of pooled 1.4826*MAD on common runs; then median across common-supported pairs"
+    },
+    "pair_length_3A": {
+      "length": "Euclidean norm of corrected outer-inner paired coordinates",
+      "blocks": "target_valid, pose_valid, finite coordinates, step_valid, constant individual seg_inner/seg_outer and pose_epoch; different point IDs may differ; duration >=15s",
+      "formula": "R(t) = (L(t) - median(L)) / median(L)",
+      "centering": "median separately inside each block; median(L)>0",
+      "temporal": "sample-weighted RMS population SD of within-block R(t)",
+      "spatial": "mean over all analyzable sections",
+      "linear_detrend": false
+    },
+    "inherited_V1": "Every original V1 column, value, missing cell, status and row order remains unchanged; M1 retained only once with exploratory role"
+  }
+}
