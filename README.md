@@ -20,8 +20,8 @@ The publication name of the last variable is Inter-wall Energy-Ratio Mean Square
 Difference (ER-MSD; internal field: record_MSE_time_equal). It is not multiscale
 entropy. See docs/FINAL_FEATURE_DEFINITIONS.md for interpretation and limits.
 
-Measurement development and stage A freezing do not use pregnancy outcomes.
-Clinical analysis reads authorized clinical outcomes separately.
+Measurement development and V2 feature freezing do not use pregnancy outcomes.
+Stage A and downstream clinical analyses read authorized outcomes separately.
 R2_frequency_cpm is outside final primary analysis on source-based construct
 validity grounds; docs/R2_MEASUREMENT_SCOPE_AND_EXCLUSION.md states the precise
 blinding scope and timing. M1 and centered pair-length variables are exploratory.
