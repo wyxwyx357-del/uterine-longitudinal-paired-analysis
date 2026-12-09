@@ -1,0 +1,738 @@
+{
+  "protocol": "Effective Motion Screening + Direction Estimation Benchmark (100% Outcome-Blind, No AUC, No ICC)",
+  "total_elapsed_s": 60.19,
+  "stage1_synthetic": {
+    "activity_screening_AUC": {
+      "S1_rms_phys": {
+        "all_active_vs_null_AUC": 0.9203,
+        "snr0dB_vs_null_AUC": 0.9363,
+        "snr_m3dB_vs_null_AUC": 0.8371,
+        "null_p90_threshold": 0.692,
+        "null_p80_threshold": 0.6075
+      },
+      "S2_band_ratio": {
+        "all_active_vs_null_AUC": 0.9939,
+        "snr0dB_vs_null_AUC": 0.9991,
+        "snr_m3dB_vs_null_AUC": 0.9825,
+        "null_p90_threshold": 0.1861,
+        "null_p80_threshold": 0.1693
+      },
+      "S3_nc_phys_rms": {
+        "all_active_vs_null_AUC": 0.8906,
+        "snr0dB_vs_null_AUC": 0.8918,
+        "snr_m3dB_vs_null_AUC": 0.8195,
+        "null_p90_threshold": 0.4901,
+        "null_p80_threshold": 0.4398
+      },
+      "S4_wave_snr_db": {
+        "all_active_vs_null_AUC": 0.962,
+        "snr0dB_vs_null_AUC": 0.9591,
+        "snr_m3dB_vs_null_AUC": 0.9402,
+        "null_p90_threshold": -9.459,
+        "null_p80_threshold": -10.0185
+      },
+      "S5_dir_rms": {
+        "all_active_vs_null_AUC": 0.8906,
+        "snr0dB_vs_null_AUC": 0.8918,
+        "snr_m3dB_vs_null_AUC": 0.8195,
+        "null_p90_threshold": 0.4901,
+        "null_p80_threshold": 0.4398
+      }
+    },
+    "matched_FPR_direction_detection": {
+      "FPR_10pct": {
+        "m0": {
+          "calibrated_absD_threshold": 0.6011,
+          "all_active_true_det": 0.4417,
+          "by_group": {
+            "wave_1.5cpm_SNR-3dB": {
+              "raw_sign_acc": 0.75,
+              "matched_fpr_true_det": 0.11
+            },
+            "wave_1.5cpm_SNR0dB": {
+              "raw_sign_acc": 0.72,
+              "matched_fpr_true_det": 0.09
+            },
+            "wave_1.5cpm_SNR3dB": {
+              "raw_sign_acc": 0.94,
+              "matched_fpr_true_det": 0.26
+            },
+            "wave_3.0cpm_SNR-3dB": {
+              "raw_sign_acc": 0.98,
+              "matched_fpr_true_det": 0.7
+            },
+            "wave_3.0cpm_SNR0dB": {
+              "raw_sign_acc": 1.0,
+              "matched_fpr_true_det": 0.73
+            },
+            "wave_3.0cpm_SNR3dB": {
+              "raw_sign_acc": 1.0,
+              "matched_fpr_true_det": 0.76
+            }
+          }
+        },
+        "m3": {
+          "calibrated_absD_threshold": 0.3067,
+          "all_active_true_det": 0.7683,
+          "by_group": {
+            "wave_1.5cpm_SNR-3dB": {
+              "raw_sign_acc": 0.91,
+              "matched_fpr_true_det": 0.39
+            },
+            "wave_1.5cpm_SNR0dB": {
+              "raw_sign_acc": 0.95,
+              "matched_fpr_true_det": 0.47
+            },
+            "wave_1.5cpm_SNR3dB": {
+              "raw_sign_acc": 1.0,
+              "matched_fpr_true_det": 0.83
+            },
+            "wave_3.0cpm_SNR-3dB": {
+              "raw_sign_acc": 0.99,
+              "matched_fpr_true_det": 0.92
+            },
+            "wave_3.0cpm_SNR0dB": {
+              "raw_sign_acc": 1.0,
+              "matched_fpr_true_det": 1.0
+            },
+            "wave_3.0cpm_SNR3dB": {
+              "raw_sign_acc": 1.0,
+              "matched_fpr_true_det": 1.0
+            }
+          }
+        }
+      },
+      "FPR_5pct": {
+        "m0": {
+          "calibrated_absD_threshold": 0.6808,
+          "all_active_true_det": 0.3517,
+          "by_group": {
+            "wave_1.5cpm_SNR-3dB": {
+              "raw_sign_acc": 0.75,
+              "matched_fpr_true_det": 0.04
+            },
+            "wave_1.5cpm_SNR0dB": {
+              "raw_sign_acc": 0.72,
+              "matched_fpr_true_det": 0.04
+            },
+            "wave_1.5cpm_SNR3dB": {
+              "raw_sign_acc": 0.94,
+              "matched_fpr_true_det": 0.2
+            },
+            "wave_3.0cpm_SNR-3dB": {
+              "raw_sign_acc": 0.98,
+              "matched_fpr_true_det": 0.56
+            },
+            "wave_3.0cpm_SNR0dB": {
+              "raw_sign_acc": 1.0,
+              "matched_fpr_true_det": 0.6
+            },
+            "wave_3.0cpm_SNR3dB": {
+              "raw_sign_acc": 1.0,
+              "matched_fpr_true_det": 0.67
+            }
+          }
+        },
+        "m3": {
+          "calibrated_absD_threshold": 0.3664,
+          "all_active_true_det": 0.7117,
+          "by_group": {
+            "wave_1.5cpm_SNR-3dB": {
+              "raw_sign_acc": 0.91,
+              "matched_fpr_true_det": 0.31
+            },
+            "wave_1.5cpm_SNR0dB": {
+              "raw_sign_acc": 0.95,
+              "matched_fpr_true_det": 0.34
+            },
+            "wave_1.5cpm_SNR3dB": {
+              "raw_sign_acc": 1.0,
+              "matched_fpr_true_det": 0.72
+            },
+            "wave_3.0cpm_SNR-3dB": {
+              "raw_sign_acc": 0.99,
+              "matched_fpr_true_det": 0.9
+            },
+            "wave_3.0cpm_SNR0dB": {
+              "raw_sign_acc": 1.0,
+              "matched_fpr_true_det": 1.0
+            },
+            "wave_3.0cpm_SNR3dB": {
+              "raw_sign_acc": 1.0,
+              "matched_fpr_true_det": 1.0
+            }
+          }
+        }
+      }
+    },
+    "noncircular_gate_effect": {
+      "S2_band_ratio": {
+        "unscreened": {
+          "threshold": null,
+          "null_pass_rate": 1.0,
+          "active_recall": 1.0,
+          "m0_sign_acc_kept": 0.8983,
+          "m3_sign_acc_kept": 0.975,
+          "m0_1_5cpm_acc_kept": 0.8033,
+          "m3_1_5cpm_acc_kept": 0.9533,
+          "null_joint_fp_m0": 0.1,
+          "null_joint_fp_m3": 0.1
+        },
+        "null_P75": {
+          "threshold": 0.1606,
+          "null_pass_rate": 0.25,
+          "active_recall": 0.9933,
+          "m0_sign_acc_kept": 0.8977,
+          "m3_sign_acc_kept": 0.9748,
+          "m0_1_5cpm_acc_kept": 0.8007,
+          "m3_1_5cpm_acc_kept": 0.9527,
+          "null_joint_fp_m0": 0.0175,
+          "null_joint_fp_m3": 0.025
+        },
+        "null_P85": {
+          "threshold": 0.1767,
+          "null_pass_rate": 0.15,
+          "active_recall": 0.9883,
+          "m0_sign_acc_kept": 0.8988,
+          "m3_sign_acc_kept": 0.9781,
+          "m0_1_5cpm_acc_kept": 0.802,
+          "m3_1_5cpm_acc_kept": 0.959,
+          "null_joint_fp_m0": 0.01,
+          "null_joint_fp_m3": 0.015
+        },
+        "null_P90": {
+          "threshold": 0.1861,
+          "null_pass_rate": 0.1,
+          "active_recall": 0.98,
+          "m0_sign_acc_kept": 0.9031,
+          "m3_sign_acc_kept": 0.9779,
+          "m0_1_5cpm_acc_kept": 0.809,
+          "m3_1_5cpm_acc_kept": 0.9583,
+          "null_joint_fp_m0": 0.0075,
+          "null_joint_fp_m3": 0.015
+        }
+      },
+      "S4_wave_snr_db": {
+        "unscreened": {
+          "threshold": null,
+          "null_pass_rate": 1.0,
+          "active_recall": 1.0,
+          "m0_sign_acc_kept": 0.8983,
+          "m3_sign_acc_kept": 0.975,
+          "m0_1_5cpm_acc_kept": 0.8033,
+          "m3_1_5cpm_acc_kept": 0.9533,
+          "null_joint_fp_m0": 0.1,
+          "null_joint_fp_m3": 0.1
+        },
+        "null_P75": {
+          "threshold": -10.1949,
+          "null_pass_rate": 0.25,
+          "active_recall": 0.94,
+          "m0_sign_acc_kept": 0.9113,
+          "m3_sign_acc_kept": 0.984,
+          "m0_1_5cpm_acc_kept": 0.8182,
+          "m3_1_5cpm_acc_kept": 0.9697,
+          "null_joint_fp_m0": 0.0375,
+          "null_joint_fp_m3": 0.0425
+        },
+        "null_P85": {
+          "threshold": -9.7565,
+          "null_pass_rate": 0.15,
+          "active_recall": 0.9283,
+          "m0_sign_acc_kept": 0.9138,
+          "m3_sign_acc_kept": 0.9856,
+          "m0_1_5cpm_acc_kept": 0.821,
+          "m3_1_5cpm_acc_kept": 0.9728,
+          "null_joint_fp_m0": 0.025,
+          "null_joint_fp_m3": 0.0275
+        },
+        "null_P90": {
+          "threshold": -9.459,
+          "null_pass_rate": 0.1,
+          "active_recall": 0.9233,
+          "m0_sign_acc_kept": 0.9152,
+          "m3_sign_acc_kept": 0.9856,
+          "m0_1_5cpm_acc_kept": 0.8228,
+          "m3_1_5cpm_acc_kept": 0.9724,
+          "null_joint_fp_m0": 0.02,
+          "null_joint_fp_m3": 0.0225
+        }
+      },
+      "S3_nc_phys_rms": {
+        "unscreened": {
+          "threshold": null,
+          "null_pass_rate": 1.0,
+          "active_recall": 1.0,
+          "m0_sign_acc_kept": 0.8983,
+          "m3_sign_acc_kept": 0.975,
+          "m0_1_5cpm_acc_kept": 0.8033,
+          "m3_1_5cpm_acc_kept": 0.9533,
+          "null_joint_fp_m0": 0.1,
+          "null_joint_fp_m3": 0.1
+        },
+        "null_P75": {
+          "threshold": 0.4135,
+          "null_pass_rate": 0.25,
+          "active_recall": 0.8317,
+          "m0_sign_acc_kept": 0.9238,
+          "m3_sign_acc_kept": 0.986,
+          "m0_1_5cpm_acc_kept": 0.8252,
+          "m3_1_5cpm_acc_kept": 0.9709,
+          "null_joint_fp_m0": 0.0275,
+          "null_joint_fp_m3": 0.0275
+        },
+        "null_P85": {
+          "threshold": 0.4623,
+          "null_pass_rate": 0.15,
+          "active_recall": 0.79,
+          "m0_sign_acc_kept": 0.9283,
+          "m3_sign_acc_kept": 0.9873,
+          "m0_1_5cpm_acc_kept": 0.8316,
+          "m3_1_5cpm_acc_kept": 0.9737,
+          "null_joint_fp_m0": 0.015,
+          "null_joint_fp_m3": 0.02
+        },
+        "null_P90": {
+          "threshold": 0.4901,
+          "null_pass_rate": 0.1,
+          "active_recall": 0.7567,
+          "m0_sign_acc_kept": 0.9339,
+          "m3_sign_acc_kept": 0.989,
+          "m0_1_5cpm_acc_kept": 0.8409,
+          "m3_1_5cpm_acc_kept": 0.9773,
+          "null_joint_fp_m0": 0.0125,
+          "null_joint_fp_m3": 0.015
+        }
+      }
+    }
+  },
+  "stage2_real239": {
+    "baseline_measurable_patients": 167,
+    "baseline_paired_windows": 6742,
+    "baseline_wall_windows": 13484,
+    "baseline_M0_M3_sign_agree_all": 0.8087,
+    "baseline_M0_M3_rho_all": 0.7608,
+    "activity_distributions_and_correlations": {
+      "S1_rms_phys": {
+        "real_p10": 0.0033,
+        "real_p25": 0.0045,
+        "real_median": 0.0064,
+        "real_p75": 0.0089,
+        "real_p90": 0.0116,
+        "rho_with_abs_M0": 0.1705,
+        "rho_with_abs_M3": 0.2408,
+        "rho_with_M0_M3_sign_agree": 0.1165
+      },
+      "S2_band_ratio": {
+        "real_p10": 0.1366,
+        "real_p25": 0.2022,
+        "real_median": 0.2953,
+        "real_p75": 0.4102,
+        "real_p90": 0.5191,
+        "rho_with_abs_M0": 0.2226,
+        "rho_with_abs_M3": 0.2628,
+        "rho_with_M0_M3_sign_agree": 0.1576
+      },
+      "S3_nc_phys_rms": {
+        "real_p10": 0.0026,
+        "real_p25": 0.0038,
+        "real_median": 0.0053,
+        "real_p75": 0.0073,
+        "real_p90": 0.0095,
+        "rho_with_abs_M0": 0.2217,
+        "rho_with_abs_M3": 0.3041,
+        "rho_with_M0_M3_sign_agree": 0.1562
+      },
+      "S4_wave_snr_db": {
+        "real_p10": -9.8723,
+        "real_p25": -7.7297,
+        "real_median": -5.4573,
+        "real_p75": -3.1737,
+        "real_p90": -1.1815,
+        "rho_with_abs_M0": 0.2807,
+        "rho_with_abs_M3": 0.3375,
+        "rho_with_M0_M3_sign_agree": 0.2091
+      },
+      "S5_dir_rms": {
+        "real_p10": 0.0026,
+        "real_p25": 0.0038,
+        "real_median": 0.0053,
+        "real_p75": 0.0073,
+        "real_p90": 0.0095,
+        "rho_with_abs_M0": 0.2217,
+        "rho_with_abs_M3": 0.3041,
+        "rho_with_M0_M3_sign_agree": 0.1562
+      }
+    },
+    "screening_tradeoff_curves": {
+      "S2_band_ratio": [
+        {
+          "gate": "none_0pct",
+          "threshold": null,
+          "wall_win_kept_pct": 100.0,
+          "pair_win_kept_pct": 100.0,
+          "patients_any_wall_kept": 167,
+          "patients_paired_kept": 167,
+          "patients_paired_pct_of_239": 69.9,
+          "patients_lost_vs_167": 0,
+          "M0_M3_sign_agree_kept": 0.8087,
+          "M0_M3_sign_agree_rejected": null,
+          "M0_M3_rho_kept": 0.7608,
+          "kept_median_abs_M0": 0.3643,
+          "kept_median_abs_M3": 0.2305
+        },
+        {
+          "gate": "drop_bottom_25pct",
+          "threshold": 0.2022,
+          "wall_win_kept_pct": 75.0,
+          "pair_win_kept_pct": 61.4,
+          "patients_any_wall_kept": 165,
+          "patients_paired_kept": 156,
+          "patients_paired_pct_of_239": 65.3,
+          "patients_lost_vs_167": 11,
+          "M0_M3_sign_agree_kept": 0.8389,
+          "M0_M3_sign_agree_rejected": 0.7179,
+          "M0_M3_rho_kept": 0.804,
+          "kept_median_abs_M0": 0.3898,
+          "kept_median_abs_M3": 0.2565
+        },
+        {
+          "gate": "drop_bottom_40pct",
+          "threshold": 0.2583,
+          "wall_win_kept_pct": 60.0,
+          "pair_win_kept_pct": 42.8,
+          "patients_any_wall_kept": 161,
+          "patients_paired_kept": 142,
+          "patients_paired_pct_of_239": 59.4,
+          "patients_lost_vs_167": 25,
+          "M0_M3_sign_agree_kept": 0.8519,
+          "M0_M3_sign_agree_rejected": 0.7438,
+          "M0_M3_rho_kept": 0.8282,
+          "kept_median_abs_M0": 0.4088,
+          "kept_median_abs_M3": 0.2706
+        },
+        {
+          "gate": "drop_bottom_50pct",
+          "threshold": 0.2953,
+          "wall_win_kept_pct": 50.0,
+          "pair_win_kept_pct": 32.1,
+          "patients_any_wall_kept": 158,
+          "patients_paired_kept": 123,
+          "patients_paired_pct_of_239": 51.5,
+          "patients_lost_vs_167": 44,
+          "M0_M3_sign_agree_kept": 0.8613,
+          "M0_M3_sign_agree_rejected": 0.756,
+          "M0_M3_rho_kept": 0.8482,
+          "kept_median_abs_M0": 0.4307,
+          "kept_median_abs_M3": 0.289
+        },
+        {
+          "gate": "drop_bottom_60pct",
+          "threshold": 0.3356,
+          "wall_win_kept_pct": 40.0,
+          "pair_win_kept_pct": 23.6,
+          "patients_any_wall_kept": 150,
+          "patients_paired_kept": 97,
+          "patients_paired_pct_of_239": 40.6,
+          "patients_lost_vs_167": 70,
+          "M0_M3_sign_agree_kept": 0.8648,
+          "M0_M3_sign_agree_rejected": 0.7712,
+          "M0_M3_rho_kept": 0.8596,
+          "kept_median_abs_M0": 0.4517,
+          "kept_median_abs_M3": 0.3025
+        },
+        {
+          "gate": "synth_null_P80",
+          "threshold": 0.1693,
+          "wall_win_kept_pct": 83.3,
+          "pair_win_kept_pct": 73.5,
+          "patients_any_wall_kept": 166,
+          "patients_paired_kept": 161,
+          "patients_paired_pct_of_239": 67.4,
+          "patients_lost_vs_167": 6,
+          "M0_M3_sign_agree_kept": 0.83,
+          "M0_M3_sign_agree_rejected": 0.7025,
+          "M0_M3_rho_kept": 0.7928,
+          "kept_median_abs_M0": 0.3835,
+          "kept_median_abs_M3": 0.2493
+        },
+        {
+          "gate": "synth_null_P90",
+          "threshold": 0.1861,
+          "wall_win_kept_pct": 79.1,
+          "pair_win_kept_pct": 67.3,
+          "patients_any_wall_kept": 165,
+          "patients_paired_kept": 160,
+          "patients_paired_pct_of_239": 66.9,
+          "patients_lost_vs_167": 7,
+          "M0_M3_sign_agree_kept": 0.8337,
+          "M0_M3_sign_agree_rejected": 0.7139,
+          "M0_M3_rho_kept": 0.7984,
+          "kept_median_abs_M0": 0.3863,
+          "kept_median_abs_M3": 0.2534
+        }
+      ],
+      "S4_wave_snr_db": [
+        {
+          "gate": "none_0pct",
+          "threshold": null,
+          "wall_win_kept_pct": 100.0,
+          "pair_win_kept_pct": 100.0,
+          "patients_any_wall_kept": 167,
+          "patients_paired_kept": 167,
+          "patients_paired_pct_of_239": 69.9,
+          "patients_lost_vs_167": 0,
+          "M0_M3_sign_agree_kept": 0.8087,
+          "M0_M3_sign_agree_rejected": null,
+          "M0_M3_rho_kept": 0.7608,
+          "kept_median_abs_M0": 0.3643,
+          "kept_median_abs_M3": 0.2305
+        },
+        {
+          "gate": "drop_bottom_25pct",
+          "threshold": -7.7297,
+          "wall_win_kept_pct": 75.0,
+          "pair_win_kept_pct": 61.8,
+          "patients_any_wall_kept": 164,
+          "patients_paired_kept": 157,
+          "patients_paired_pct_of_239": 65.7,
+          "patients_lost_vs_167": 10,
+          "M0_M3_sign_agree_kept": 0.8486,
+          "M0_M3_sign_agree_rejected": 0.6888,
+          "M0_M3_rho_kept": 0.8105,
+          "kept_median_abs_M0": 0.398,
+          "kept_median_abs_M3": 0.2623
+        },
+        {
+          "gate": "drop_bottom_40pct",
+          "threshold": -6.3071,
+          "wall_win_kept_pct": 60.0,
+          "pair_win_kept_pct": 43.5,
+          "patients_any_wall_kept": 162,
+          "patients_paired_kept": 140,
+          "patients_paired_pct_of_239": 58.6,
+          "patients_lost_vs_167": 27,
+          "M0_M3_sign_agree_kept": 0.8658,
+          "M0_M3_sign_agree_rejected": 0.723,
+          "M0_M3_rho_kept": 0.8327,
+          "kept_median_abs_M0": 0.4203,
+          "kept_median_abs_M3": 0.2832
+        },
+        {
+          "gate": "drop_bottom_50pct",
+          "threshold": -5.4573,
+          "wall_win_kept_pct": 50.0,
+          "pair_win_kept_pct": 32.5,
+          "patients_any_wall_kept": 155,
+          "patients_paired_kept": 123,
+          "patients_paired_pct_of_239": 51.5,
+          "patients_lost_vs_167": 44,
+          "M0_M3_sign_agree_kept": 0.8778,
+          "M0_M3_sign_agree_rejected": 0.7395,
+          "M0_M3_rho_kept": 0.8481,
+          "kept_median_abs_M0": 0.442,
+          "kept_median_abs_M3": 0.3019
+        },
+        {
+          "gate": "drop_bottom_60pct",
+          "threshold": -4.6162,
+          "wall_win_kept_pct": 40.0,
+          "pair_win_kept_pct": 22.5,
+          "patients_any_wall_kept": 149,
+          "patients_paired_kept": 105,
+          "patients_paired_pct_of_239": 43.9,
+          "patients_lost_vs_167": 62,
+          "M0_M3_sign_agree_kept": 0.8862,
+          "M0_M3_sign_agree_rejected": 0.757,
+          "M0_M3_rho_kept": 0.8603,
+          "kept_median_abs_M0": 0.4743,
+          "kept_median_abs_M3": 0.3293
+        },
+        {
+          "gate": "synth_null_P80",
+          "threshold": -10.0185,
+          "wall_win_kept_pct": 90.7,
+          "pair_win_kept_pct": 84.6,
+          "patients_any_wall_kept": 167,
+          "patients_paired_kept": 165,
+          "patients_paired_pct_of_239": 69.0,
+          "patients_lost_vs_167": 2,
+          "M0_M3_sign_agree_kept": 0.825,
+          "M0_M3_sign_agree_rejected": 0.65,
+          "M0_M3_rho_kept": 0.7826,
+          "kept_median_abs_M0": 0.3752,
+          "kept_median_abs_M3": 0.2431
+        },
+        {
+          "gate": "synth_null_P90",
+          "threshold": -9.459,
+          "wall_win_kept_pct": 87.8,
+          "pair_win_kept_pct": 80.2,
+          "patients_any_wall_kept": 167,
+          "patients_paired_kept": 164,
+          "patients_paired_pct_of_239": 68.6,
+          "patients_lost_vs_167": 3,
+          "M0_M3_sign_agree_kept": 0.8293,
+          "M0_M3_sign_agree_rejected": 0.6602,
+          "M0_M3_rho_kept": 0.7865,
+          "kept_median_abs_M0": 0.3814,
+          "kept_median_abs_M3": 0.2461
+        }
+      ],
+      "S3_nc_phys_rms": [
+        {
+          "gate": "none_0pct",
+          "threshold": null,
+          "wall_win_kept_pct": 100.0,
+          "pair_win_kept_pct": 100.0,
+          "patients_any_wall_kept": 167,
+          "patients_paired_kept": 167,
+          "patients_paired_pct_of_239": 69.9,
+          "patients_lost_vs_167": 0,
+          "M0_M3_sign_agree_kept": 0.8087,
+          "M0_M3_sign_agree_rejected": null,
+          "M0_M3_rho_kept": 0.7608,
+          "kept_median_abs_M0": 0.3643,
+          "kept_median_abs_M3": 0.2305
+        },
+        {
+          "gate": "drop_bottom_25pct",
+          "threshold": 0.0038,
+          "wall_win_kept_pct": 75.0,
+          "pair_win_kept_pct": 64.5,
+          "patients_any_wall_kept": 161,
+          "patients_paired_kept": 148,
+          "patients_paired_pct_of_239": 61.9,
+          "patients_lost_vs_167": 19,
+          "M0_M3_sign_agree_kept": 0.8356,
+          "M0_M3_sign_agree_rejected": 0.728,
+          "M0_M3_rho_kept": 0.7975,
+          "kept_median_abs_M0": 0.3916,
+          "kept_median_abs_M3": 0.2642
+        },
+        {
+          "gate": "drop_bottom_40pct",
+          "threshold": 0.0047,
+          "wall_win_kept_pct": 60.0,
+          "pair_win_kept_pct": 45.6,
+          "patients_any_wall_kept": 151,
+          "patients_paired_kept": 132,
+          "patients_paired_pct_of_239": 55.2,
+          "patients_lost_vs_167": 35,
+          "M0_M3_sign_agree_kept": 0.8606,
+          "M0_M3_sign_agree_rejected": 0.7308,
+          "M0_M3_rho_kept": 0.828,
+          "kept_median_abs_M0": 0.4102,
+          "kept_median_abs_M3": 0.2826
+        },
+        {
+          "gate": "drop_bottom_50pct",
+          "threshold": 0.0053,
+          "wall_win_kept_pct": 50.0,
+          "pair_win_kept_pct": 34.8,
+          "patients_any_wall_kept": 148,
+          "patients_paired_kept": 116,
+          "patients_paired_pct_of_239": 48.5,
+          "patients_lost_vs_167": 51,
+          "M0_M3_sign_agree_kept": 0.8687,
+          "M0_M3_sign_agree_rejected": 0.7486,
+          "M0_M3_rho_kept": 0.8413,
+          "kept_median_abs_M0": 0.4229,
+          "kept_median_abs_M3": 0.2946
+        },
+        {
+          "gate": "drop_bottom_60pct",
+          "threshold": 0.006,
+          "wall_win_kept_pct": 40.0,
+          "pair_win_kept_pct": 24.9,
+          "patients_any_wall_kept": 139,
+          "patients_paired_kept": 95,
+          "patients_paired_pct_of_239": 39.7,
+          "patients_lost_vs_167": 72,
+          "M0_M3_sign_agree_kept": 0.8734,
+          "M0_M3_sign_agree_rejected": 0.7655,
+          "M0_M3_rho_kept": 0.8582,
+          "kept_median_abs_M0": 0.4482,
+          "kept_median_abs_M3": 0.3089
+        }
+      ],
+      "S5_dir_rms": [
+        {
+          "gate": "none_0pct",
+          "threshold": null,
+          "wall_win_kept_pct": 100.0,
+          "pair_win_kept_pct": 100.0,
+          "patients_any_wall_kept": 167,
+          "patients_paired_kept": 167,
+          "patients_paired_pct_of_239": 69.9,
+          "patients_lost_vs_167": 0,
+          "M0_M3_sign_agree_kept": 0.8087,
+          "M0_M3_sign_agree_rejected": null,
+          "M0_M3_rho_kept": 0.7608,
+          "kept_median_abs_M0": 0.3643,
+          "kept_median_abs_M3": 0.2305
+        },
+        {
+          "gate": "drop_bottom_25pct",
+          "threshold": 0.0038,
+          "wall_win_kept_pct": 75.0,
+          "pair_win_kept_pct": 64.5,
+          "patients_any_wall_kept": 161,
+          "patients_paired_kept": 148,
+          "patients_paired_pct_of_239": 61.9,
+          "patients_lost_vs_167": 19,
+          "M0_M3_sign_agree_kept": 0.8356,
+          "M0_M3_sign_agree_rejected": 0.728,
+          "M0_M3_rho_kept": 0.7975,
+          "kept_median_abs_M0": 0.3916,
+          "kept_median_abs_M3": 0.2642
+        },
+        {
+          "gate": "drop_bottom_40pct",
+          "threshold": 0.0047,
+          "wall_win_kept_pct": 60.0,
+          "pair_win_kept_pct": 45.6,
+          "patients_any_wall_kept": 151,
+          "patients_paired_kept": 132,
+          "patients_paired_pct_of_239": 55.2,
+          "patients_lost_vs_167": 35,
+          "M0_M3_sign_agree_kept": 0.8606,
+          "M0_M3_sign_agree_rejected": 0.7308,
+          "M0_M3_rho_kept": 0.828,
+          "kept_median_abs_M0": 0.4102,
+          "kept_median_abs_M3": 0.2826
+        },
+        {
+          "gate": "drop_bottom_50pct",
+          "threshold": 0.0053,
+          "wall_win_kept_pct": 50.0,
+          "pair_win_kept_pct": 34.8,
+          "patients_any_wall_kept": 148,
+          "patients_paired_kept": 116,
+          "patients_paired_pct_of_239": 48.5,
+          "patients_lost_vs_167": 51,
+          "M0_M3_sign_agree_kept": 0.8687,
+          "M0_M3_sign_agree_rejected": 0.7486,
+          "M0_M3_rho_kept": 0.8413,
+          "kept_median_abs_M0": 0.4229,
+          "kept_median_abs_M3": 0.2946
+        },
+        {
+          "gate": "drop_bottom_60pct",
+          "threshold": 0.006,
+          "wall_win_kept_pct": 40.0,
+          "pair_win_kept_pct": 24.9,
+          "patients_any_wall_kept": 139,
+          "patients_paired_kept": 95,
+          "patients_paired_pct_of_239": 39.7,
+          "patients_lost_vs_167": 72,
+          "M0_M3_sign_agree_kept": 0.8734,
+          "M0_M3_sign_agree_rejected": 0.7655,
+          "M0_M3_rho_kept": 0.8582,
+          "kept_median_abs_M0": 0.4482,
+          "kept_median_abs_M3": 0.3089
+        }
+      ]
+    }
+  }
+}
